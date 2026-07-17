@@ -1,0 +1,1797 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#16382a">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Gietbeurt">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>Gietbeurt &amp; Mestbak Calculator</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Spline+Sans:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+
+:root{
+  --ink:#1a241c; --ink2:#445045; --paper:#f4f1e8; --paper2:#ebe6d6;
+  --green:#1f4a33; --green2:#2d6a47; --leaf:#5a8a4a; --gold:#c08a2d;
+  --line:#cdc6b2; --line2:#ded8c5; --input:#fffdf6;
+  --inputbd:#b7caa0; --calc:#0a3a26; --warn:#9a4a1a; --warnbg:#f6e7d4;
+  --head:#16382a; --headtx:#eef3ea;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Spline Sans',sans-serif;background:
+  radial-gradient(circle at 12% 8%, #efeadb 0, transparent 45%),
+  radial-gradient(circle at 92% 90%, #e9e3d0 0, transparent 50%),
+  var(--paper);
+  color:var(--ink);font-size:13px;line-height:1.45;padding:22px 18px 60px;min-height:100vh}
+.wrap{max-width:1320px;margin:0 auto}
+h1{font-family:'Fraunces',serif;font-weight:600;font-size:30px;letter-spacing:-.5px;color:var(--green);line-height:1}
+.sub{color:var(--ink2);font-size:12.5px;margin-top:4px}
+.topbar{display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:14px;border-bottom:2px solid var(--green);padding-bottom:14px;margin-bottom:20px}
+.brandmark{display:flex;align-items:center;gap:11px}
+.brandmark svg{flex:none}
+
+.card{background:var(--input);border:1px solid var(--line);border-radius:10px;box-shadow:0 1px 0 #fff inset,0 2px 8px rgba(40,50,30,.05)}
+.card-h{font-family:'Fraunces',serif;font-weight:600;font-size:15px;color:var(--headtx);background:var(--head);padding:9px 14px;border-radius:9px 9px 0 0;letter-spacing:.2px;display:flex;justify-content:space-between;align-items:center}
+.card-b{padding:13px 14px}
+
+.grid-top{display:grid;grid-template-columns:1.15fr .85fr;gap:18px;margin-bottom:18px;align-items:start}
+@media(max-width:880px){.grid-top{grid-template-columns:1fr}}
+
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:11px 16px}
+.field label{display:block;font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--ink2);margin-bottom:3px}
+input,select{font-family:'Spline Sans',sans-serif;font-size:13px;color:var(--ink);background:var(--input);border:1px solid var(--inputbd);border-radius:6px;padding:6px 8px;width:100%}
+input[type=number]{font-family:'JetBrains Mono',monospace}
+input:focus,select:focus{outline:none;border-color:var(--green2);box-shadow:0 0 0 3px rgba(45,106,71,.13)}
+.in-blue{background:#fbfaf2}
+
+.modewrap{display:flex;flex-direction:column;gap:10px}
+.modepill{display:flex;background:var(--paper2);border:1px solid var(--line);border-radius:9px;padding:4px;gap:4px}
+.modepill button{flex:1;border:none;background:transparent;font-family:'Spline Sans';font-size:12.5px;font-weight:600;color:var(--ink2);padding:9px 8px;border-radius:6px;cursor:pointer;line-height:1.25;transition:.15s}
+.modepill button.on{background:var(--green);color:#fff;box-shadow:0 1px 4px rgba(20,40,25,.25)}
+.modenote{font-size:11.5px;color:var(--ink2);background:var(--paper2);border-left:3px solid var(--leaf);padding:8px 10px;border-radius:0 6px 6px 0}
+
+.tanks{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px}
+@media(max-width:880px){.tanks{grid-template-columns:1fr}}
+.trow{display:grid;grid-template-columns:78px 64px 1fr 26px;gap:7px;align-items:center;margin-bottom:6px}
+.trow.head{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--ink2);margin-bottom:7px}
+.trow .amt{font-family:'JetBrains Mono';text-align:right}
+.calcout{background:#eaf1e6;border-color:#bcd2b0;color:var(--calc);font-weight:600;text-align:right;font-family:'JetBrains Mono'}
+.xbtn{border:none;background:transparent;color:#b56a5a;cursor:pointer;font-size:16px;line-height:1;border-radius:5px;padding:2px}
+.xbtn:hover{background:#f3dcd5}
+.addbtn{margin-top:8px;border:1px dashed var(--leaf);background:transparent;color:var(--green2);font-weight:600;font-size:12px;padding:7px 12px;border-radius:7px;cursor:pointer;width:100%}
+.addbtn:hover{background:#eef4ea}
+.tank-A .card-h{background:var(--green)}
+.tank-B .card-h{background:#234a6a}
+
+.sidecards{display:flex;flex-direction:column;gap:14px}
+.minitab{width:100%;border-collapse:collapse;font-family:'JetBrains Mono';font-size:12px}
+.minitab td,.minitab th{padding:5px 8px;border-bottom:1px solid var(--line2);text-align:right}
+.minitab th{text-align:left;font-family:'Spline Sans';font-weight:600;font-size:11px;color:var(--ink2)}
+.minitab td:first-child{text-align:left;font-family:'Spline Sans'}
+.minitab tr:last-child td{border-bottom:none}
+.ecgift td{font-weight:700;color:var(--green)}
+.ru{font-family:'Spline Sans';font-size:9.5px;font-weight:500;color:var(--ink2);background:var(--paper2);border:1px solid var(--line2);border-radius:4px;padding:1px 5px;margin-left:5px;white-space:nowrap}
+#ratioTab td:last-child{font-weight:600;color:var(--green)}
+.info{display:inline-flex;align-items:center;justify-content:center;width:14px;height:14px;border-radius:50%;border:1px solid var(--inputbd);color:var(--ink2);font-size:9px;font-family:'Spline Sans';font-weight:700;font-style:italic;cursor:help;margin-left:6px;vertical-align:middle;user-select:none;flex:none}
+.info:hover{background:var(--green);color:#fff;border-color:var(--green)}
+#tip{position:fixed;z-index:9999;max-width:310px;background:#23311f;color:#f3f6ee;font-family:'Spline Sans';font-size:11.5px;font-weight:400;line-height:1.5;padding:11px 13px;border-radius:10px;box-shadow:0 10px 30px rgba(20,40,15,.32);pointer-events:none;opacity:0;transform:translateY(3px);transition:opacity .12s,transform .12s}
+#tip.show{opacity:1;transform:translateY(0)}
+#tip b{color:#cfe8b8;font-weight:600}
+#tip .tt{font-family:'Fraunces',serif;font-weight:600;font-size:12.5px;color:#fff;display:block;margin-bottom:4px}
+.autosel{display:flex;align-items:flex-start;gap:8px;background:#fff7e9;border:1px solid var(--gold);border-radius:8px;padding:9px 11px;margin-bottom:10px;cursor:pointer;font-size:12px;color:var(--ink);line-height:1.4}
+.autosel input{width:16px;height:16px;flex:none;margin-top:1px;accent-color:var(--green)}
+.autosel .sub{display:block;font-size:10.5px;color:var(--ink2);margin-top:2px}
+#autoPool{display:none;margin:-2px 0 10px 27px}
+#autoPool label{display:flex;align-items:baseline;gap:7px;font-size:12px;color:var(--ink);cursor:pointer;padding:2px 0}
+#autoPool input{width:15px;height:15px;flex:none;accent-color:var(--green)}
+#autoPool .ph{color:var(--ink2);font-size:10.5px}
+#poolList{margin-top:6px}
+.poolbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:6px}
+.minibtn{font-family:'Spline Sans';font-size:11px;font-weight:600;padding:5px 10px;border-radius:7px;border:1px solid var(--green);background:#fff;color:var(--green);cursor:pointer}
+.minibtn:hover{background:var(--green);color:#fff}
+.minibtn.danger{border-color:#c2553f;color:#c2553f}
+.minibtn.danger:hover{background:#c2553f;color:#fff}
+.poolchecks{max-height:210px;overflow:auto;border:1px solid var(--line2);border-radius:8px;padding:6px 9px;background:#fff;column-gap:18px}
+.poolchecks label{display:flex;align-items:center;gap:7px;font-size:11.5px;color:var(--ink);padding:2px 0;cursor:pointer}
+.poolchecks input{width:14px;height:14px;flex:none;accent-color:var(--green)}
+.schemacard{margin-bottom:16px}
+.schemabar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.schemalbl{font-family:'Spline Sans';font-weight:600;font-size:12px;color:var(--green2)}
+.schemabar select{font-family:'Spline Sans';font-size:12px;padding:6px 9px;border:1px solid var(--inputbd);border-radius:7px;background:#fff;min-width:180px;max-width:280px}
+.schemabar .spacer{flex:1;min-width:8px}
+@media print{.no-print{display:none!important}}
+
+.tablecard{overflow-x:auto}
+table.ions{border-collapse:collapse;width:100%;font-size:12px;font-family:'JetBrains Mono'}
+table.ions th,table.ions td{padding:6px 8px;border:1px solid var(--line2);text-align:right;white-space:nowrap}
+table.ions thead th{background:var(--paper2);font-family:'Spline Sans';font-weight:600;color:var(--ink);position:relative}
+table.ions th.ionh{font-weight:700}
+table.ions th.unit{font-weight:600;font-size:10px;color:var(--ink2);text-transform:uppercase;letter-spacing:.4px;text-align:center}
+table.ions td.lab,table.ions th.lab{text-align:left;font-family:'Spline Sans';font-weight:600;background:#faf8f0;position:sticky;left:0;z-index:2}
+.r-schema td{background:#f1efe4;font-weight:700}
+.r-streef td{background:#eef4ea;font-weight:700;color:var(--calc)}
+.r-mm td,.r-ppm td{color:var(--ink2);font-size:11px}
+.r-water input{padding:3px 4px;font-size:11px;text-align:right;font-family:'JetBrains Mono'}
+.tgt-in{padding:3px 5px;font-size:12px;text-align:right;font-family:'JetBrains Mono';background:#fff7e9;border-color:var(--gold)}
+.grouphdr{font-family:'Spline Sans';font-weight:700;font-size:11px;color:var(--ink2);text-transform:uppercase;letter-spacing:.5px;text-align:center;background:#e4dfce!important}
+
+.flag{font-size:11px;color:var(--warn);background:var(--warnbg);border:1px solid #e2cba8;border-radius:6px;padding:7px 10px;margin-top:10px;display:none}
+.flag.show{display:block}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 8px}
+.btn{font-family:'Spline Sans';font-weight:600;font-size:13px;padding:10px 18px;border-radius:8px;cursor:pointer;border:1px solid var(--green);background:var(--green);color:#fff}
+.btn.ghost{background:transparent;color:var(--green)}
+.btn:hover{filter:brightness(1.06)}
+.footnote{margin-top:22px;font-size:11px;color:var(--ink2);border-top:1px solid var(--line);padding-top:12px;line-height:1.6}
+.dot{color:var(--leaf)}
+details{margin-top:12px}
+summary{cursor:pointer;font-weight:600;font-size:12px;color:var(--green2)}
+.adv{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:9px}
+
+
+/* ===== toegevoegd: tabs + gietbeurtpagina ===== */
+.tabs{display:flex;gap:6px;background:var(--paper2);border:1px solid var(--line);border-radius:10px;padding:4px}
+.tabs button{font-family:'Spline Sans';font-size:13px;font-weight:600;color:var(--ink2);background:transparent;border:none;border-radius:7px;padding:9px 16px;cursor:pointer;transition:.15s;line-height:1.2}
+.tabs button.on{background:var(--green);color:#fff;box-shadow:0 1px 4px rgba(20,40,25,.25)}
+.page{display:none}
+.page.on{display:block}
+
+.gv-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-bottom:18px;align-items:start}
+@media(max-width:880px){.gv-grid{grid-template-columns:1fr}}
+.giftgrid{display:grid;grid-template-columns:1fr 1fr;gap:11px 16px}
+.spd{display:flex;align-items:center;gap:10px}
+.spd input[type=number]{width:74px;flex:none}
+input[type=range]{accent-color:var(--green);padding:0;height:26px;border:none;background:transparent}
+.stepbtns{display:flex;gap:5px;margin-top:6px;flex-wrap:wrap}
+.stepbtns button{font-family:'JetBrains Mono';font-size:11px;font-weight:600;border:1px solid var(--line);background:var(--paper2);color:var(--ink2);border-radius:6px;padding:3px 8px;cursor:pointer}
+.stepbtns button:hover,.stepbtns button.on{background:var(--green);border-color:var(--green);color:#fff}
+.bakmeta{font-size:11.5px;color:var(--ink2);background:var(--paper2);border-left:3px solid var(--leaf);padding:8px 10px;border-radius:0 6px 6px 0;margin-top:9px;line-height:1.5}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
+@media(max-width:880px){.kpis{grid-template-columns:1fr 1fr}}
+.kpi{background:var(--input);border:1px solid var(--line);border-radius:10px;padding:13px 15px;position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--leaf)}
+.kpi.k-blue::before{background:#234a6a}
+.kpi.k-gold::before{background:var(--gold)}
+.kpi .lbl{font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.6px;color:var(--ink2)}
+.kpi .val{font-family:'Fraunces',serif;font-weight:600;font-size:27px;color:var(--green);margin-top:3px;line-height:1.1}
+.kpi .un{font-family:'Spline Sans';font-size:12px;color:var(--ink2);font-weight:500;margin-left:4px}
+.kpi .sm{font-size:11px;color:var(--ink2);margin-top:4px;font-family:'JetBrains Mono'}
+.r-conc td{color:var(--ink2)}
+.r-gift td{background:#eef4ea;font-weight:700;color:var(--calc)}
+.r-mgv td{color:var(--ink2);font-size:11px}
+table.ions td.lab .ru{font-family:'Spline Sans';font-size:9.5px;font-weight:500;color:var(--ink2);background:var(--paper2);border:1px solid var(--line2);border-radius:4px;padding:1px 5px;margin-left:6px;white-space:nowrap}
+.gadv{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:10px}
+@media(max-width:880px){.gadv{grid-template-columns:1fr 1fr}}
+.advout{font-size:11.5px;color:var(--ink2);margin-top:9px;font-family:'JetBrains Mono'}
+
+/* ===== pagina eigen meststoffen ===== */
+.fertcols{display:grid;grid-template-columns:repeat(4,1fr);gap:9px 14px}
+@media(max-width:880px){.fertcols{grid-template-columns:1fr 1fr}}
+.fsec{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.6px;color:var(--green2);border-bottom:1px solid var(--line2);padding-bottom:4px;margin:14px 0 9px}
+.flist{width:100%;border-collapse:collapse;font-size:12px}
+.flist td,.flist th{padding:7px 8px;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top}
+.flist th{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--ink2)}
+.flist td.comp{font-family:'JetBrains Mono';font-size:11px;color:var(--ink2)}
+.flist .minibtn{margin-left:4px}
+.fempty{font-size:12px;color:var(--ink2);font-style:italic;padding:8px 0}
+
+/* ===== registratie ===== */
+.regform{display:grid;grid-template-columns:repeat(4,1fr);gap:11px 14px}
+@media(max-width:880px){.regform{grid-template-columns:1fr 1fr}}
+.regbar{display:flex;gap:14px;align-items:flex-end;flex-wrap:wrap;margin-bottom:12px}
+.regbtns{display:flex;gap:6px;flex-wrap:wrap;margin-left:auto}
+.regsum{font-family:'JetBrains Mono';font-size:12px;color:var(--green2);font-weight:600;margin-bottom:8px;min-height:16px}
+.logtbl{width:100%;border-collapse:collapse;font-size:12px}
+.logtbl th,.logtbl td{padding:6px 9px;border-bottom:1px solid var(--line2);text-align:left;white-space:nowrap}
+.logtbl thead th{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;color:var(--ink2);background:var(--paper2);position:sticky;top:0}
+.logtbl th.num,.logtbl td.num{text-align:right;font-family:'JetBrains Mono'}
+.logtbl td.gift{font-weight:700;color:var(--calc);background:#eef4ea}
+.logtbl tbody tr:hover{background:#faf8f0}
+.minibtn.danger{border-color:#d8a9a2;color:#9a4a3a}
+.minibtn.danger:hover{background:#9a4a3a;border-color:#9a4a3a;color:#fff}
+#r_table{max-height:460px;overflow:auto;border:1px solid var(--line2);border-radius:8px}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brandmark">
+      <svg width="40" height="40" viewBox="0 0 40 40"><rect x="3" y="14" width="14" height="23" rx="2" fill="#1f4a33"/><rect x="23" y="14" width="14" height="23" rx="2" fill="#234a6a"/><path d="M10 14c0-6 4-9 4-9s4 3 4 9" fill="none" stroke="#5a8a4a" stroke-width="2.4"/><path d="M30 14c0-6-4-9-4-9s-4 3-4 9" fill="none" stroke="#c08a2d" stroke-width="2.4"/><circle cx="10" cy="24" r="2.3" fill="#eef3ea"/><circle cx="30" cy="24" r="2.3" fill="#eef3ea"/></svg>
+      <div>
+        <h1>Gietbeurt&nbsp;&amp;&nbsp;Mestbak</h1>
+        <div class="sub">Bemesting samenstellen, gietbeurt doorrekenen en per kap registreren</div>
+      </div>
+    </div>
+    <div class="tabs no-print">
+      <button id="tabGiet" class="on" onclick="showPage('giet')">💧 Gietbeurt &amp; Voeding</button>
+      <button id="tabBak" onclick="showPage('bak')">⚗ Mestbakken</button>
+      <button id="tabFert" onclick="showPage('fert')">🧪 Eigen meststoffen</button>
+      <button id="tabReg" onclick="showPage('reg')">📋 Registratie</button>
+    </div>
+  </div>
+
+  <!-- ===================== PAGINA 1: GIETBEURT & VOEDING ===================== -->
+  <div class="page on" id="pageGiet">
+
+    <div class="gv-grid">
+      <div class="card">
+        <div class="card-h">Mestbak</div>
+        <div class="card-b">
+          <div class="field"><label>Kies mestbak</label>
+            <select id="bakSel" onchange="GV.recompute()"></select>
+          </div>
+          <div id="bakMeta" class="bakmeta"></div>
+          <div class="bakmeta" style="border-left-color:var(--gold);background:#fff7e9">Bakken stel je samen op de pagina <b>Mestbakken</b> (tab bovenaan). Opgeslagen schema's verschijnen hier automatisch in de lijst; "Huidige samenstelling" volgt live wat daar nu is ingevuld.</div>
+          <div class="flag" id="bakFlag"></div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">Gietbeurt</div>
+        <div class="card-b">
+          <div class="giftgrid">
+            <div class="field"><label>EC van de gift (mS/cm)</label>
+              <input id="ecIn" class="in-blue" type="number" step="0.1" min="0" value="1.5" oninput="GV.recompute()">
+            </div>
+            <div class="field"><label>Aantal ritten (heen &amp; terug)</label>
+              <input id="ritIn" class="in-blue" type="number" step="1" min="1" max="20" value="3" oninput="GV.recompute()">
+            </div>
+            <div class="field" style="grid-column:1/3"><label>Rijsnelheid (%)</label>
+              <div class="spd">
+                <input id="spdRange" type="range" min="10" max="100" step="1" value="70" oninput="GV.syncSpd(this.value)">
+                <input id="spdIn" class="in-blue" type="number" min="10" max="100" step="1" value="70" oninput="GV.syncSpd(this.value)">
+              </div>
+              <div class="stepbtns" id="spdBtns"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="kpis">
+      <div class="kpi"><div class="lbl">Watergift</div><div class="val"><span id="kWg">–</span><span class="un">L/m²</span></div><div class="sm" id="kWgMm"></div></div>
+      <div class="kpi k-blue"><div class="lbl">Totale liters</div><div class="val"><span id="kTot">–</span><span class="un">L</span></div><div class="sm" id="kOpp"></div></div>
+      <div class="kpi k-gold"><div class="lbl">Tijdsduur gietbeurt</div><div class="val"><span id="kTijd">–</span></div><div class="sm" id="kTijdS"></div></div>
+      <div class="kpi"><div class="lbl">Totale voeding</div><div class="val"><span id="kMol">–</span><span class="un">mol</span></div><div class="sm">som macro-ionen, hele oppervlakte</div></div>
+    </div>
+
+    <div class="card tablecard" style="margin-bottom:18px">
+      <div class="card-h">Voedingsgift aan het gewas <span style="font-size:11px;font-weight:400;opacity:.85" id="tblSub"></span></div>
+      <div class="card-b" style="padding:0">
+        <table class="ions" id="gvIonTable"></table>
+      </div>
+    </div>
+
+    <div class="card" style="margin-bottom:18px">
+      <div class="card-b">
+        <details>
+          <summary>Gietboom-instellingen (bepalen de watergift per rit)</summary>
+          <div class="gadv">
+            <div class="field"><label>Lengte per vak (m)</label><input id="gLen" type="number" step="0.1" value="4.5" oninput="GV.recompute()"></div>
+            <div class="field"><label>Aantal vakken</label><input id="gVak" type="number" step="1" value="9" oninput="GV.recompute()"></div>
+            <div class="field"><label>Breedte kap (m)</label><input id="gBr" type="number" step="0.01" value="6.40" oninput="GV.recompute()"></div>
+            <div class="field"><label>Tijd rit bij 100% (sec)</label><input id="gT" type="number" step="1" value="280" oninput="GV.recompute()"></div>
+            <div class="field"><label>Aantal sproeiers</label><input id="gSp" type="number" step="1" value="13" oninput="GV.recompute()"></div>
+            <div class="field"><label>Liter per sproeier (meting)</label><input id="gL" type="number" step="0.1" value="1" oninput="GV.recompute()"></div>
+            <div class="field"><label>Meetduur (sec)</label><input id="gMd" type="number" step="1" value="13" oninput="GV.recompute()"></div>
+          </div>
+          <div class="advout" id="gOut"></div>
+        </details>
+      </div>
+    </div>
+
+    <div class="actions no-print">
+      <button class="btn ghost" onclick="window.print()">⎙ Afdrukken / PDF</button>
+    </div>
+
+    <div class="footnote">
+      <b>Over de berekening.</b>
+      <span class="dot">●</span> Watergift = watergift bij 1 rit op 100% × ritten × (100 ÷ snelheid%). 1 L/m² = 1 mm water.
+      <span class="dot">●</span> De ionsamenstelling van de gekozen mestbak komt rechtstreeks van de pagina Mestbakken (zelfde meststoffendatabase en formules); de concentraties worden geschaald naar de ingevulde EC.
+      <span class="dot">●</span> Voedingsgift per m² = concentratie in de gift (mmol/l) × watergift (L/m²).
+    </div>
+  </div>
+
+
+  <!-- ===================== PAGINA 2: MESTBAKKEN (origineel) ===================== -->
+  <div class="page" id="pageBak">
+
+<div class="wrap">
+
+  <!-- SCHEMA MANAGER -->
+  <div class="card schemacard no-print">
+    <div class="card-b">
+      <div class="schemabar">
+        <span class="schemalbl">Opgeslagen schema's</span>
+        <select id="schemaSel" onchange="loadSelected()"><option value="">— kies een schema —</option></select>
+        <button class="minibtn" onclick="saveNew()">+ Opslaan als nieuw</button>
+        <button class="minibtn" onclick="updateCurrent()">Bijwerken</button>
+        <button class="minibtn" onclick="renameCurrent()">Hernoemen</button>
+        <button class="minibtn danger" onclick="deleteCurrent()">Verwijderen</button>
+        <span class="spacer"></span>
+        <button class="minibtn" onclick="exportSchemas()" title="Download alle schema's als back-upbestand">Exporteren</button>
+        <button class="minibtn" onclick="document.getElementById('importFile').click()" title="Schema's uit een back-upbestand toevoegen">Importeren</button>
+        <input type="file" id="importFile" accept="application/json,.json" style="display:none" onchange="importSchemas(this)">
+      </div>
+      <div id="schemaInfo" class="ph" style="margin-top:7px"></div>
+    </div>
+  </div>
+
+  <!-- TOP: settings + mode -->
+  <div class="grid-top">
+    <div class="card">
+      <div class="card-h">Instellingen</div>
+      <div class="card-b">
+        <div class="fields">
+          <div class="field" style="grid-column:1/3"><label>Bak (naam)</label><input id="bakNaam" class="in-blue" value="Vetplantenbak nieuw"></div>
+          <div class="field"><label>Bakgrootte (liter)</label><input id="bakGrootte" class="in-blue" type="number" value="1000"></div>
+          <div class="field"><label>Streef EC (mS/cm)</label><input id="streefEC" class="in-blue" type="number" step="0.1" value="1.5"></div>
+          <div class="field"><label>Datum berekening</label><input id="datum" class="in-blue" type="date"></div>
+          <div class="field"><label>Verdunningsfactor (×)</label><input id="verdunning" class="in-blue" type="number" value="100"></div>
+        </div>
+        <details>
+          <summary>Geavanceerd — modelinstellingen</summary>
+          <div class="adv">
+            <div class="field"><label>EC-factor (mS·l/mmol)</label><input id="ecFactor" type="number" step="0.0001" value="0.0571"></div>
+            <div class="field"><label>Toon micro-elementen</label>
+              <select id="showMicro"><option value="1">Ja</option><option value="0">Nee</option></select></div>
+          </div>
+          <div class="modenote" style="margin-top:9px">De verdunningsfactor zet de bakconcentratie om naar het voedingsschema (de gift bij standaarddosering). Bij EC&nbsp;1,28 reproduceert factor&nbsp;100 + EC-factor&nbsp;0,0571 het meegeleverde voorbeeld.</div>
+        </details>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">Rekenrichting</div>
+      <div class="card-b modewrap">
+        <div class="modepill">
+          <button id="m1" class="on" onclick="setMode(1)">① Kilo's / liters invullen<br><span style="font-weight:400;font-size:11px">→ mol/l wordt berekend</span></button>
+          <button id="m2" onclick="setMode(2)">② Gewenste mol/l invullen<br><span style="font-weight:400;font-size:11px">→ kilo's / liters berekend</span></button>
+        </div>
+        <div id="modenote" class="modenote"></div>
+        <div id="solveBox" style="display:none">
+          <label class="autosel" for="autoSelect">
+            <input type="checkbox" id="autoSelect" onchange="toggleAutoPool()">
+            <span>Meststoffen automatisch kiezen
+              <span class="sub">De app kiest zelf de meststoffen (A- en B-bak gescheiden) en vult de bakken in. Laat dit uit om je eigen toegevoegde meststoffen te gebruiken.</span>
+            </span>
+          </label>
+          <div id="autoPool">
+            <label><input type="radio" name="pool" value="set" checked onchange="onPoolChange()"> Aanbevolen set <span class="ph">— schone, mengbare enkelvoudige meststoffen</span></label>
+            <label><input type="radio" name="pool" value="custom" onchange="onPoolChange()"> Eigen lijst <span class="ph">— kies zelf welke meststoffen gebruikt mogen worden</span></label>
+            <div id="poolList" style="display:none">
+              <div class="poolbar">
+                <button type="button" class="minibtn" onclick="poolPreset()">Aanbevolen set als basis</button>
+                <button type="button" class="minibtn" onclick="poolClear()">Wis selectie</button>
+                <span id="poolCount" class="ph"></span>
+              </div>
+              <div id="poolChecks" class="poolchecks"></div>
+              <div class="ph" style="margin-top:5px">De gekozen meststoffen worden automatisch over de A- en B-bak verdeeld (calcium/ijzer → A, sulfaat/fosfaat/sporen → B), zodat er niets neerslaat.</div>
+            </div>
+          </div>
+          <button class="btn" style="width:100%" onclick="solveInverse()">⌖ Bereken benodigde hoeveelheden</button>
+          <div class="flag" id="solveFlag"></div>
+        </div>
+        <div class="card" style="box-shadow:none;border:0">
+          <table class="minitab">
+            <tr><th>Berekende EC</th><th></th></tr>
+            <tr><td>A-bak</td><td id="ecA">–</td></tr>
+            <tr><td>B-bak</td><td id="ecB">–</td></tr>
+            <tr><td>Voedingsschema</td><td id="ecS">–</td></tr>
+            <tr class="ecgift"><td>Gift (bij streef EC)</td><td id="ecG">–</td></tr>
+          </table>
+        </div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="card" style="box-shadow:none;border:0">
+            <table class="minitab">
+              <tr><th>NPK&nbsp;verhouding<span class="info" data-tip="NPK">i</span></th><th></th></tr>
+              <tr><td>N</td><td id="npkN">–</td></tr>
+              <tr><td>P₂O₅</td><td id="npkP">1,00</td></tr>
+              <tr><td>K₂O</td><td id="npkK">–</td></tr>
+            </table>
+          </div>
+          <div class="card" style="box-shadow:none;border:0">
+            <table class="minitab">
+              <tr><th>Kation / anion<span class="info" data-tip="KATAN">i</span></th><th>meq/l</th></tr>
+              <tr><td>Σ kationen</td><td id="kat">–</td></tr>
+              <tr><td>Σ anionen</td><td id="ani">–</td></tr>
+              <tr><td>Balans</td><td id="bal">–</td></tr>
+            </table>
+          </div>
+        </div>
+        <div class="card" style="box-shadow:none;border:0;margin-top:12px">
+          <table class="minitab" id="ratioTab">
+            <tr><th>Belangrijke verhoudingen <span style="font-weight:400;color:var(--ink2);font-size:10px">(uit voedingsschema)</span></th><th></th></tr>
+            <tr><td>K : Ca : Mg <span class="ru">mol</span><span class="info" data-tip="KCaMg">i</span></td><td id="rKCaMg">–</td></tr>
+            <tr><td>K / Ca <span class="ru">mol</span><span class="info" data-tip="KCa">i</span></td><td id="rKCa">–</td></tr>
+            <tr><td>K / N <span class="ru">mol</span><span class="info" data-tip="KN">i</span></td><td id="rKN">–</td></tr>
+            <tr><td>N / K <span class="ru">mol</span><span class="info" data-tip="NK">i</span></td><td id="rNK">–</td></tr>
+            <tr><td>NH₄-aandeel <span class="ru">% van N, mol</span><span class="info" data-tip="NH4">i</span></td><td id="rNH4">–</td></tr>
+            <tr><td>N / S <span class="ru">gewicht</span><span class="info" data-tip="NS">i</span></td><td id="rNS">–</td></tr>
+            <tr><td>K / Mg <span class="ru">mol</span><span class="info" data-tip="KMg">i</span></td><td id="rKMg">–</td></tr>
+            <tr><td>Ca / Mg <span class="ru">mol</span><span class="info" data-tip="CaMg">i</span></td><td id="rCaMg">–</td></tr>
+          </table>
+          <div style="font-size:10.5px;color:var(--ink2);line-height:1.45;margin-top:7px">
+            Kation- en anionverhoudingen worden in de glastuinbouw op <b>molbasis</b> (mmol) vergeleken; de N/S-verhouding is volgens de gangbare plantvoedingsconventie op <b>gewichtsbasis</b> (mg N : mg S). N = NO₃ + NH₄, S = SO₄-zwavel.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- TANKS -->
+  <div class="tanks">
+    <div class="card tank-A">
+      <div class="card-h">A-Bak <span id="aHint" style="font-size:11px;font-weight:400;opacity:.85"></span></div>
+      <div class="card-b">
+        <div class="trow head"><div>Aantal</div><div>Eenheid</div><div>Meststof</div><div></div></div>
+        <div id="rowsA"></div>
+        <button class="addbtn" onclick="addRow('A')">+ meststof toevoegen</button>
+      </div>
+    </div>
+    <div class="card tank-B">
+      <div class="card-h">B-Bak <span id="bHint" style="font-size:11px;font-weight:400;opacity:.85"></span></div>
+      <div class="card-b">
+        <div class="trow head"><div>Aantal</div><div>Eenheid</div><div>Meststof</div><div></div></div>
+        <div id="rowsB"></div>
+        <button class="addbtn" onclick="addRow('B')">+ meststof toevoegen</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ION TABLE -->
+  <div class="card tablecard">
+    <div class="card-h">Voedingsoplossing <span style="font-size:11px;font-weight:400;opacity:.85" id="tableMode"></span></div>
+    <div class="card-b" style="padding:0">
+      <table class="ions" id="ionTable"></table>
+    </div>
+  </div>
+
+  <div class="actions">
+    <button class="btn ghost" onclick="window.print()">⎙ Afdrukken / PDF</button>
+    <button class="btn ghost" onclick="resetExample()">↺ Voorbeeld laden</button>
+    <button class="btn ghost" onclick="clearAll()">✕ Leegmaken</button>
+  </div>
+
+  <div class="footnote">
+    <b>Over de berekening.</b> <span class="dot">●</span> Concentratie in de gift = (hoeveelheid × samenstelling) ÷ bakgrootte ÷ verdunningsfactor.
+    <span class="dot">●</span> Macro-meststoffen gebruiken werkelijke chemische samenstellingen; spore-elementvloeistoffen (Hortispoor, chelaten) en vloeibare meststoffen zijn waar nodig gekalibreerd op het meegeleverde voorbeeld of op standaard productspecificaties — controleer kritische waarden altijd aan je eigen leveranciersgegevens.
+    <span class="dot">●</span> EC is een benadering: EC ≈ Σ(macro-ionen in mmol/l) × EC-factor. <span class="dot">●</span> Meststoffen met een • zijn eigen toevoegingen; je beheert ze op de pagina <b>Eigen meststoffen</b>.
+  </div>
+</div>
+
+
+
+
+  </div>
+
+  <!-- ===================== PAGINA 3: EIGEN MESTSTOFFEN ===================== -->
+  <div class="page" id="pageFert">
+
+    <div class="gv-grid">
+      <div class="card">
+        <div class="card-h"><span id="fFormTitle">Nieuwe meststof</span></div>
+        <div class="card-b">
+          <div class="fields">
+            <div class="field" style="grid-column:1/3"><label>Naam (zoals op het etiket)</label>
+              <input id="f_naam" class="in-blue" placeholder="bijv. Kalksalpeter merk X 15,5-0-0+26,5CaO"></div>
+            <div class="field"><label>Vorm</label>
+              <select id="f_vorm" onchange="FUI.vormChanged()"><option value="vast">Vast (per kg)</option><option value="vlb">Vloeibaar (per liter)</option></select></div>
+            <div class="field" id="f_densWrap" style="display:none"><label>Dichtheid (kg/l)</label>
+              <input id="f_dens" class="in-blue" type="text" value="1,0"></div>
+          </div>
+
+          <div class="fsec">Stikstof (% N, per vorm)</div>
+          <div class="fertcols">
+            <div class="field"><label>N-nitraat (NO₃)</label><input id="f_no3" type="text" oninput="FUI.preview()"></div>
+            <div class="field"><label>N-ammonium (NH₄)</label><input id="f_nh4" type="text" oninput="FUI.preview()"></div>
+            <div class="field"><label>N-ureum</label><input id="f_ure" type="text" oninput="FUI.preview()"></div>
+          </div>
+
+          <div class="fsec">Macro-elementen (% zoals gedeclareerd)</div>
+          <div class="fertcols">
+            <div class="field"><label>P₂O₅ (fosfaat)</label><input id="f_p2o5" type="text" oninput="FUI.preview()"></div>
+            <div class="field"><label>K₂O (kali)</label><input id="f_k2o" type="text" oninput="FUI.preview()"></div>
+            <div class="field"><label>CaO (calcium)</label><input id="f_cao" type="text" oninput="FUI.preview()"></div>
+            <div class="field"><label>MgO (magnesium)</label><input id="f_mgo" type="text" oninput="FUI.preview()"></div>
+            <div class="field"><label>Zwavel</label>
+              <div style="display:flex;gap:6px"><input id="f_zw" type="text" oninput="FUI.preview()">
+              <select id="f_zweenh" style="width:84px;flex:none" onchange="FUI.preview()"><option value="SO3">% SO₃</option><option value="S">% S</option></select></div></div>
+            <div class="field"><label>Cl (chloride)</label><input id="f_cl" type="text" oninput="FUI.preview()"></div>
+            <div class="field"><label>Na (natrium)</label><input id="f_na" type="text" oninput="FUI.preview()"></div>
+          </div>
+
+          <div class="fsec">Sporenelementen (%)</div>
+          <div class="fertcols">
+            <div class="field"><label>Fe (ijzer)</label><input id="f_fe" type="text" oninput="FUI.preview()"></div>
+            <div class="field"><label>Mn (mangaan)</label><input id="f_mn" type="text" oninput="FUI.preview()"></div>
+            <div class="field"><label>Zn (zink)</label><input id="f_zn" type="text" oninput="FUI.preview()"></div>
+            <div class="field"><label>B (borium)</label><input id="f_b" type="text" oninput="FUI.preview()"></div>
+            <div class="field"><label>Cu (koper)</label><input id="f_cu" type="text" oninput="FUI.preview()"></div>
+            <div class="field"><label>Mo (molybdeen)</label><input id="f_mo" type="text" oninput="FUI.preview()"></div>
+          </div>
+
+          <div class="bakmeta" id="f_preview" style="margin-top:12px">Vul percentages in — de omgerekende samenstelling verschijnt hier.</div>
+          <div class="flag" id="f_flag"></div>
+          <div class="actions" style="margin:12px 0 0">
+            <button class="btn" onclick="FUI.save()">✓ Opslaan</button>
+            <button class="btn ghost" onclick="FUI.reset()">Nieuw / leegmaken</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-h">Mijn meststoffen</div>
+        <div class="card-b">
+          <div id="fList"></div>
+          <div class="bakmeta" style="margin-top:12px">Eigen meststoffen (gemarkeerd met •) verschijnen automatisch in de keuzelijsten van de A- en B-bak en in de lijst voor automatische selectie. Verwijder je een meststof die in een opgeslagen schema zit, dan telt hij daar niet meer mee.</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footnote">
+      <b>Omrekening.</b>
+      <span class="dot">●</span> Oxide → element: P₂O₅ ×0,436 · K₂O ×0,830 · CaO ×0,715 · MgO ×0,603 · SO₃ ×0,400.
+      <span class="dot">●</span> mmol per kg = % ÷ 100 × 1.000.000 ÷ molmassa; voor vloeibare meststoffen wordt vermenigvuldigd met de dichtheid (mmol per liter).
+      <span class="dot">●</span> Dit zijn dezelfde formules als de ingebouwde meststoffendatabase.
+    </div>
+  </div>
+
+
+  <!-- ===================== PAGINA 4: REGISTRATIE ===================== -->
+  <div class="page" id="pageReg">
+
+    <div class="card" style="margin-bottom:18px">
+      <div class="card-h">Nieuwe registratie
+        <button class="minibtn no-print" style="border-color:#dbe6ef;background:transparent;color:#dbe6ef" onclick="REG.fromGiet()">↧ Overnemen van Gietbeurt-pagina</button>
+      </div>
+      <div class="card-b">
+        <div class="regform">
+          <div class="field"><label>Datum</label><input id="r_datum" class="in-blue" type="date" onchange="REG.preview()"></div>
+          <div class="field"><label>Afdeling</label><select id="r_afd" onchange="REG.preview()"></select></div>
+          <div class="field"><label>Kap</label><select id="r_kap" onchange="REG.preview()"></select></div>
+          <div class="field"><label>Mestbak</label><select id="r_bak" onchange="REG.preview()"></select></div>
+          <div class="field"><label>EC (mS/cm)</label><input id="r_ec" class="in-blue" type="number" step="0.1" min="0" value="1.5" oninput="REG.preview()"></div>
+          <div class="field"><label>Ritten</label><input id="r_rit" class="in-blue" type="number" step="1" min="1" max="20" value="3" oninput="REG.preview()"></div>
+          <div class="field"><label>Snelheid (%)</label><input id="r_spd" class="in-blue" type="number" step="1" min="10" max="100" value="70" oninput="REG.preview()"></div>
+        </div>
+        <div class="bakmeta" id="r_prev" style="margin-top:12px"></div>
+        <div class="flag" id="r_flag"></div>
+        <div class="actions" style="margin:12px 0 0"><button class="btn" onclick="REG.add()">✓ Registreren</button></div>
+        <div class="flag" id="r_saveflag"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-h">Logboek <span style="font-size:11px;font-weight:400;opacity:.85" id="r_count"></span></div>
+      <div class="card-b">
+        <div class="regbar no-print">
+          <div class="field" style="min-width:150px"><label>Filter afdeling</label>
+            <select id="r_fafd" onchange="REG.syncFilterKap()"><option value="">Alle afdelingen</option><option value="1">Afdeling 1</option><option value="2">Afdeling 2</option><option value="3">Afdeling 3</option><option value="4">Afdeling 4</option><option value="5">Afdeling 5</option><option value="6">Afdeling 6</option><option value="7">Afdeling 7</option><option value="8">Afdeling 8</option></select></div>
+          <div class="field" style="min-width:150px"><label>Filter kap</label><select id="r_fkap" onchange="REG.render()"></select></div>
+          <div class="regbtns">
+            <button class="minibtn" onclick="REG.exportCSV()">⭳ CSV (Excel)</button>
+            <button class="minibtn" onclick="REG.exportJSON()">⭳ Back-up (JSON)</button>
+            <button class="minibtn" onclick="document.getElementById('r_import').click()">⭱ Importeren</button>
+            <input type="file" id="r_import" accept="application/json,.json" style="display:none" onchange="REG.importJSON(this)">
+            <button class="minibtn danger" onclick="REG.clearAll()">Alles wissen</button>
+          </div>
+        </div>
+        <div class="regsum" id="r_sum"></div>
+        <div id="r_table"></div>
+      </div>
+    </div>
+
+    <div class="footnote">
+      <b>Opslag &amp; back-up.</b>
+      <span class="dot">●</span> Registraties worden lokaal in deze browser bewaard en blijven staan als je het bestand sluit en heropent.
+      <span class="dot">●</span> Ze zijn gekoppeld aan déze browser op déze computer. Maak met <b>Back-up (JSON)</b> regelmatig een reservekopie; daarmee zet je alles over naar een andere computer via <b>Importeren</b>.
+      <span class="dot">●</span> Met <b>CSV (Excel)</b> exporteer je de (gefilterde) tabel om er in Excel verder mee te rekenen. Watergift is L/m² (= mm water).
+    </div>
+  </div>
+
+
+</div>
+
+<div id="tip"></div>
+
+<script>
+/* =================================================================
+   FERT — eigen meststoffen: opslag + omrekening etiket% -> mmol
+   Staat vóór de mestbak-code, zodat build() de definities kan inlezen.
+   ================================================================= */
+const FERT=(function(){
+  const KEY='gietvoeding.fert.v1';
+  /* eigen molmassa's / omrekenfactoren (identiek aan de mestbak-code) */
+  const M={N:14.007,P:30.974,K:39.098,Mg:24.305,Ca:40.078,S:32.06,
+    Mn:54.938,Zn:65.38,Cu:63.546,B:10.81,Mo:95.95,Na:22.99,Fe:55.845,Cl:35.45};
+  const OX={P2O5:0.43643,K2O:0.83014,CaO:0.71469,MgO:0.60305,SO3:0.40045};
+  let mem=null, lsOK=true;
+  try{localStorage.setItem('__ftest__','1');localStorage.removeItem('__ftest__');}catch(e){lsOK=false;}
+  function load(){ if(mem)return mem;
+    try{const a=JSON.parse(lsOK?localStorage.getItem(KEY):null); mem=Array.isArray(a)?a:[];}catch(e){mem=[];}
+    return mem; }
+  function persist(){ if(lsOK){try{localStorage.setItem(KEY,JSON.stringify(mem));}catch(e){}} }
+  const pf=v=>{const x=parseFloat(String(v==null?'':v).replace(',','.'));return isNaN(x)?0:x;};
+
+  /* def = {id,name,phase:'vast'|'vlb',dens,zweenh:'SO3'|'S',
+            p:{no3,nh4,ure,p2o5,k2o,cao,mgo,zw,cl,na,fe,mn,zn,b,cu,mo}} */
+  function toFert(def){
+    if(!def||!def.name)return null;
+    const p=def.p||{};
+    const mult=def.phase==='vlb'?(pf(def.dens)||1):1;   // vlb: per liter = per kg × dichtheid
+    const f=(pct,mw)=>1e6*pf(pct)/100/mw*mult;
+    const ions={};
+    const put=(k,v)=>{if(Math.abs(v)>1e-9)ions[k]=v;};
+    put('NO3',f(p.no3,M.N)); put('NH4',f(p.nh4,M.N)); put('NH2',f(p.ure,M.N));
+    put('P',  f(pf(p.p2o5)*OX.P2O5,M.P));
+    put('K',  f(pf(p.k2o)*OX.K2O,M.K));
+    put('Ca', f(pf(p.cao)*OX.CaO,M.Ca));
+    put('Mg', f(pf(p.mgo)*OX.MgO,M.Mg));
+    const sEl=(def.zweenh==='S')?pf(p.zw):pf(p.zw)*OX.SO3;
+    put('SO4',f(sEl,M.S)/ (1) ); // 1 S per SO4
+    put('Cl', f(p.cl,M.Cl)); put('Na',f(p.na,M.Na));
+    put('Fe',f(p.fe,M.Fe)); put('Mn',f(p.mn,M.Mn)); put('Zn',f(p.zn,M.Zn));
+    put('B', f(p.b, M.B )); put('Cu',f(p.cu,M.Cu)); put('Mo',f(p.mo,M.Mo));
+    return {name:def.name,phase:def.phase,unit:def.phase==='vast'?'kg':'ltr',ions,custom:true,
+            note:'Eigen meststof'+(def.phase==='vlb'?' \u00b7 dichtheid '+(pf(def.dens)||1)+' kg/l':'')};
+  }
+  function save(def){
+    load();
+    if(!def.id)def.id='f'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    const i=mem.findIndex(d=>d.id===def.id);
+    if(i>=0)mem[i]=def; else mem.push(def);
+    persist(); return def.id;
+  }
+  function remove(id){ load(); mem=mem.filter(d=>d.id!==id); persist(); }
+  function get(id){ return load().find(d=>d.id===id)||null; }
+  return {defs:load,toFert,save,remove,get,pf,M,OX};
+})();
+
+</script>
+<script>
+
+/* ============ molar masses (g/mol) ============ */
+const MW={N:14.007,P:30.974,K:39.098,Mg:24.305,Ca:40.078,S:32.06,
+  Mn:54.938,Zn:65.38,Cu:63.546,B:10.81,Mo:95.95,Na:22.99,Fe:55.845,Cl:35.45};
+/* display molar masses for the ion (PPM) row, matching the source sheet */
+const IONMW={NO3:62.0,NH4:18.0,NH2:18.0,P:95.0,K:39.1,Mg:24.3,Ca:40.1,SO4:96.1,HCO3:61.0,Cl:35.45,
+  Fe:55.85,Mn:54.94,Zn:65.38,B:10.81,Cu:63.55,Mo:95.95,Na:22.99};
+/* conversion of oxide% -> element fraction */
+const fK=0.83014, fMg=0.60305, fCa=0.71469, fP=0.43643; // K2O,MgO,CaO,P2O5 -> element
+
+const MACRO=['NO3','NH4','NH2','P','K','Mg','Ca','SO4','HCO3','Cl'];
+const MICRO=['Fe','Mn','Zn','B','Cu','Mo'];
+const ALLIONS=[...MACRO,'Na',...MICRO];
+
+/* mmol of element per 100g, given percentage of the element */
+function pm(pct,el){return 1e6*pct/100/MW[el];}            // per kg (solid)
+/* mmol per kg from oxide percentage */
+function oxide(pct,f,el){return 1e6*(pct*f/100)/MW[el];}
+
+/* ============ fertilizer database ============
+   Each entry: {name, phase:'vast'|'vlb', unit, ions:{ion:mmolPerBase}, approx, note}
+   base = kg for 'vast', L for 'vlb'. */
+function build(){
+  const db=[];
+  const add=(name,phase,unit,ions,opt={})=>db.push({name,phase,unit,ions,approx:!!opt.approx,unknown:!!opt.unknown,note:opt.note||''});
+
+  // ---- helpers for solids ----
+  // NPK solid from name numbers (N-P2O5-K2O (+MgO)) with default N-form split
+  const npk=(name,N,P2O5,K2O,MgO=0,split={no3:.55,nh4:.35,ureum:.10},opt={})=>{
+    const ions={};
+    if(N){ions.NO3=pm(N*split.no3,'N');ions.NH4=pm(N*split.nh4,'N');ions.NH2=pm(N*split.ureum,'N');}
+    if(P2O5)ions.P=oxide(P2O5,fP,'P');
+    if(K2O)ions.K=oxide(K2O,fK,'K');
+    if(MgO)ions.Mg=oxide(MgO,fMg,'Mg');
+    add(name,'vast','kg',ions,Object.assign({approx:true,note:'N-vorm bij benadering (NO₃/NH₄/ureum). Controleer leveranciersspec.'},opt));
+  };
+
+  /* ===== straights & key products (exact chemistry) ===== */
+  // Calcium nitrate (Kalksalpeter) – calibrated to reproduce example
+  add('Kalksalpeter vast','vast','kg',{NO3:pm(14.0,'N'),NH4:pm(1.1,'N'),Ca:1e6*0.188/MW.Ca});
+  add('Kalksalpeter vloeibaar','vlb','ltr',{NO3:8.0/14.007*1e6*0.078,Ca:0},{approx:true,note:'Vloeibare kalksalpeter — geschat, controleer spec.'});
+  add('Haifa Cal Prime 17-0-0+33CaO','vast','kg',{NO3:pm(15.5,'N'),NH4:pm(1.5,'N'),Ca:oxide(33,fCa,'Ca')});
+  add('Haifa Soluble DUO 3-0-9+34CaO','vast','kg',{NO3:pm(3,'N'),K:oxide(9,fK,'K'),Ca:oxide(34,fCa,'Ca')});
+  add('Haifa Soluble DUO 10-0-35+10CaO','vast','kg',{NO3:pm(10,'N'),K:oxide(35,fK,'K'),Ca:oxide(10,fCa,'Ca')});
+  add('Haifa Mag 10,5-0-0+15,5MgO','vast','kg',{NO3:pm(10.5,'N'),Mg:oxide(15.5,fMg,'Mg')});
+  add('Magnisal 11-0-0+16MgO','vast','kg',{NO3:pm(11,'N'),Mg:oxide(16,fMg,'Mg')});
+  add('Magnesiumnitraat vlb 7-0-0+10MgO','vlb','ltr',{NO3:pm(7,'N')*1.30,Mg:oxide(10,fMg,'Mg')*1.30},{approx:true,note:'Vloeibaar, dichtheid ≈1,30 aangenomen.'});
+
+  // P sources
+  add('MKP 0-52-34','vast','kg',{P:oxide(52,fP,'P'),K:oxide(34,fK,'K')});
+  add('MAP 12-61-0','vast','kg',{NH4:pm(12,'N'),P:oxide(61,fP,'P')});
+  add('Fosforzuur 59%','vlb','ltr',{P:1e6*0.59*1.40/MW.P,HCO3:-1e6*0.59*1.40/MW.P},{approx:true,note:'H₃PO₄ 59% (dichtheid ≈1,40). Verlaagt bicarbonaat (verzurend).'});
+
+  // K sources
+  add('kaliumsulfaat','vast','kg',{K:oxide(54.05,fK,'K'),SO4:oxide(54.05,fK,'K')/2});
+  add('Kaliumsulfaat 0-0-52','vast','kg',{K:oxide(52,fK,'K'),SO4:oxide(52,fK,'K')/2});
+  add('Multi-K Reci 13-0-46','vast','kg',{NO3:pm(13,'N'),K:oxide(46,fK,'K')});
+  add('Multi-K GG 13-0-46','vast','kg',{NO3:pm(13,'N'),K:oxide(46,fK,'K')});
+  add('Kaliumchloride','vast','kg',{K:oxide(60,fK,'K'),Cl:oxide(60,fK,'K')});
+  add('Kaliloog','vlb','ltr',{K:1e6*0.47*1.50/MW.K/(56.11/MW.K),HCO3:-1e6*0.47*1.50/56.11},{approx:true,note:'KOH 47% (dichtheid ≈1,50). Sterk verhogend op pH.'});
+  add('Kaliumfosfiet','vast','kg',{K:oxide(28,fK,'K'),P:oxide(52,fP,'P')*0.95},{approx:true,note:'Fosfiet (PO₃) — opname/EC wijkt af van fosfaat.'});
+
+  // Mg / S
+  add('Bitterzout 16%MgO','vast','kg',{Mg:oxide(16,fMg,'Mg'),SO4:oxide(16,fMg,'Mg')}); // MgSO4·7H2O, SO4=Mg
+  add('Zwavelzure ammoniak','vast','kg',{NH4:pm(21,'N'),SO4:pm(21,'N')/2});            // (NH4)2SO4
+  add('Zwavelzuur 44%','vlb','ltr',{SO4:1e6*0.44*1.34/98.08,HCO3:-2*1e6*0.44*1.34/98.08},{approx:true,note:'H₂SO₄ 44% (dichtheid ≈1,34). Verzurend.'});
+
+  // N liquids/solids
+  add('ammoniumnitraat vloeibaar','vlb','ltr',{NO3:9110,NH4:9110});  // calibrated to example
+  add('ammoniumnitraat vast','vast','kg',{NO3:pm(17,'N'),NH4:pm(17,'N')});
+  add('Ureum 46%','vast','kg',{NH2:pm(46,'N')});
+  add('Salpeterzuur 38%','vlb','ltr',{NO3:1e6*0.38*1.23/63.01,HCO3:-1e6*0.38*1.23/63.01},{approx:true,note:'HNO₃ 38% (dichtheid ≈1,23). Verzurend.'});
+  add('Salpeterzuur 25,5%','vlb','ltr',{NO3:1e6*0.255*1.15/63.01,HCO3:-1e6*0.255*1.15/63.01},{approx:true,note:'HNO₃ 25,5%. Verzurend.'});
+  add('Salpeterzuur 69%','vlb','ltr',{NO3:1e6*0.69*1.41/63.01,HCO3:-1e6*0.69*1.41/63.01},{approx:true,note:'HNO₃ 69% (geconcentreerd). Verzurend.'});
+
+  // Ca
+  add('Calciumchloride 33% vast','vast','kg',{Ca:1e6*0.24/MW.Ca,Cl:2*1e6*0.24/MW.Ca},{approx:true,note:'CaCl₂ — Ca-gehalte geschat ~24%.'});
+  add('Calciumchloride 35% vloeibaar','vlb','ltr',{Ca:1e6*0.10*1.35/MW.Ca,Cl:2*1e6*0.10*1.35/MW.Ca},{approx:true,note:'CaCl₂ 35% oplossing, Ca ≈10% w/w.'});
+
+  /* ===== trace element products (solid, real chemistry) ===== */
+  add('Borax (vst)','vast','kg',{B:4*1e6/381.37,Na:2*1e6/381.37});            // Na2B4O7·10H2O
+  add('Kopersulfaat 25% (vst)','vast','kg',{Cu:pm(25.45,'Cu'),SO4:pm(25.45,'Cu')});
+  add('Mangaansulfaat 32,5%','vast','kg',{Mn:pm(32.5,'Mn'),SO4:pm(32.5,'Mn')});
+  add('Zinksulfaat 24% (vst)','vast','kg',{Zn:pm(24,'Zn'),SO4:pm(24,'Zn')});
+  add('Go zinksulfaat 35%','vast','kg',{Zn:pm(35,'Zn'),SO4:pm(35,'Zn')});
+  add('Natriummolybdaat 40%','vast','kg',{Mo:pm(39.66,'Mo'),Na:2*pm(39.66,'Mo')});
+
+  /* ===== trace element liquids (calibrated to example / typical) ===== */
+  add('Fe-chelaat DTPA 6%','vlb','ltr',{Fe:1430});   // calibrated to example (≈80 g Fe/l)
+  add('Fe-chelaat DTPA 11%','vlb','ltr',{Fe:2620},{approx:true});
+  add('Fe-chelaat DTPA 3%','vlb','ltr',{Fe:715},{approx:true});
+  add('Fe-chelaat EDDHA 6%','vlb','ltr',{Fe:1075},{approx:true,note:'EDDHA 6% poeder/vlb — controleer formulering.'});
+  add('Mangaanchelaat 13%','vlb','ltr',{Mn:2366},{approx:true});
+  add('Hortispoor Mangaan','vlb','ml',{Mn:2940});    // calibrated to example
+  add('Hortispoor Zink','vlb','ml',{Zn:2500});       // calibrated
+  add('Hortispoor molybdeen','vlb','ml',{Mo:6450});  // calibrated
+  add('mangaan ip','vlb','ltr',{Mn:2940},{approx:true});
+  add('zink ip','vlb','ltr',{Zn:2500},{approx:true});
+  add('borium ip','vlb','ltr',{B:1000},{approx:true});
+  add('koper ip','vlb','ltr',{Cu:500},{approx:true});
+  add('molybdeen ip','vlb','ltr',{Mo:6450},{approx:true});
+  add('chelal cu','vlb','ltr',{Cu:800},{approx:true});
+
+  /* ===== compound NPK water-soluble families (parsed from name) ===== */
+  const fam=[
+   ['VitaPhos-K 4-31-49',4,31,49,0],
+  ];
+  fam.forEach(f=>{ if(f[1]||f[2]||f[3]) npk(f[0],f[1],f[2],f[3],f[4]); });
+
+  /* ===== eigen meststoffen (beheerd op pagina 'Eigen meststoffen') ===== */
+  try{ if(typeof FERT!=='undefined'){ FERT.defs().forEach(def=>{ const cf=FERT.toFert(def); if(cf)db.push(cf); }); } }catch(e){}
+
+  // de-duplicate by name
+  const seen={},out=[];
+  db.forEach(d=>{if(!seen[d.name]){seen[d.name]=1;out.push(d);}});
+  out.sort((a,b)=>a.name.localeCompare(b.name,'nl'));
+  return out;
+}
+let DB=build();
+function rebuildDB(){DB=build();}
+const byName=n=>DB.find(d=>d.name===n);
+
+/* unit -> base multiplier (base = kg for vast, L for vlb) */
+const UNITS={kg:1,gr:0.001,ltr:1,ml:0.001};
+const unitOpts=p=> p==='vast'?['kg','gr']:['ltr','ml'];
+
+/* ============ state ============ */
+let mode=1;
+let tanks={A:[],B:[]};      // rows: {name, amount, unit}
+let target={};              // for mode 2, mmol/l (voedingsschema basis)
+let solved={A:[],B:[]};     // computed amounts in mode 2
+
+/* ============ rows UI ============ */
+function optionList(sel){
+  return DB.map(d=>{
+    const mark=d.custom?' •':(d.unknown?' ⚠':(d.approx?' ~':''));
+    return `<option value="${d.name.replace(/"/g,'&quot;')}" ${d.name===sel?'selected':''}>${d.name}${mark}</option>`;
+  }).join('');
+}
+function renderRows(tank){
+  const host=document.getElementById('rows'+tank);
+  host.innerHTML='';
+  tanks[tank].forEach((r,i)=>{
+    const fert=byName(r.name)||DB[0];
+    const uopts=unitOpts(fert.phase).map(u=>`<option ${u===r.unit?'selected':''}>${u}</option>`).join('');
+    const div=document.createElement('div');div.className='trow';
+    const amtCell = (mode===2)
+      ? `<input class="amt calcout" value="${fmt(solved[tank][i],2)}" readonly>`
+      : `<input class="amt in-blue" type="number" step="0.01" value="${r.amount}" oninput="setAmt('${tank}',${i},this.value)">`;
+    div.innerHTML=`${amtCell}
+      <select onchange="setUnit('${tank}',${i},this.value)">${uopts}</select>
+      <select onchange="setFert('${tank}',${i},this.value)">${optionList(r.name)}</select>
+      <button class="xbtn" title="verwijderen" onclick="delRow('${tank}',${i})">×</button>`;
+    host.appendChild(div);
+  });
+}
+function addRow(t){tanks[t].push({name:DB.find(d=>!d.unknown).name,amount:0,unit:'kg'});renderRows(t);recompute();}
+function delRow(t,i){tanks[t].splice(i,1);renderRows(t);recompute();}
+function setAmt(t,i,v){tanks[t][i].amount=parseFloat(v)||0;recompute();}
+function setUnit(t,i,v){tanks[t][i].unit=v;recompute();}
+function setFert(t,i,v){const f=byName(v);tanks[t][i].name=v;
+  if(!unitOpts(f.phase).includes(tanks[t][i].unit))tanks[t][i].unit=unitOpts(f.phase)[0];
+  renderRows(t);recompute();}
+
+/* ============ core forward calc ============
+   returns {A:{ion:mmol/l}, B:{...}, schema:{...}} at reference dilution */
+function feedContribution(){
+  const V=parseFloat(document.getElementById('bakGrootte').value)||1000;
+  const D=parseFloat(document.getElementById('verdunning').value)||100;
+  const res={A:{},B:{}};
+  ['A','B'].forEach(t=>{
+    const rows = (mode===2)
+       ? tanks[t].map((r,i)=>({name:r.name,base:(solved[t][i]||0)*(UNITS[r.unit]||1)}))
+       : tanks[t].map(r=>({name:r.name,base:(parseFloat(r.amount)||0)*(UNITS[r.unit]||1)}));
+    rows.forEach(r=>{
+      const f=byName(r.name); if(!f)return;
+      for(const ion in f.ions){
+        const feed=r.base*f.ions[ion]/V/D;       // mmol/l in the gift
+        res[t][ion]=(res[t][ion]||0)+feed;
+      }
+    });
+  });
+  // water baseline (added directly to schema)
+  res.water={};
+  ALLIONS.forEach(ion=>{const el=document.getElementById('w_'+ion);if(el){const v=parseFloat(el.value);if(v)res.water[ion]=v;}});
+  res.schema={};
+  ALLIONS.forEach(ion=>{res.schema[ion]=(res.A[ion]||0)+(res.B[ion]||0)+(res.water[ion]||0);});
+  return res;
+}
+function ecOf(obj){
+  const k=parseFloat(document.getElementById('ecFactor').value)||0.0571;
+  let s=0; MACRO.forEach(ion=>{ if(ion!=='HCO3'){ s+=Math.max(0,obj[ion]||0);} });
+  return s*k;
+}
+
+/* ============ render ============ */
+function fmt(x,d=2){ if(x===undefined||x===null||isNaN(x))return ''; if(Math.abs(x)<1e-9)return '0,0';
+  return x.toFixed(d).replace('.',','); }
+function recompute(){
+  const showMicro=document.getElementById('showMicro').value==='1';
+  const cols = showMicro?[...MACRO,...MICRO]:[...MACRO];
+  const f=feedContribution();
+  const streefEC=parseFloat(document.getElementById('streefEC').value)||1.5;
+  const ecS=ecOf(f.schema);
+  const scale = ecS>1e-6? streefEC/ecS : 0;
+  const streef={}; ALLIONS.forEach(ion=>streef[ion]=(f.schema[ion]||0)*scale);
+
+  // EC cards
+  document.getElementById('ecA').textContent=fmt(ecOf(f.A));
+  document.getElementById('ecB').textContent=fmt(ecOf(f.B));
+  document.getElementById('ecS').textContent=fmt(ecS);
+  document.getElementById('ecG').textContent=fmt(scale?streefEC:0);
+
+  // NPK ratio (from schema)
+  const Nmol=(f.schema.NO3||0)+(f.schema.NH4||0)+(f.schema.NH2||0);
+  const Nm=Nmol*MW.N, P2O5m=(f.schema.P||0)*0.5*141.94, K2Om=(f.schema.K||0)*0.5*94.196;
+  if(P2O5m>1e-6){document.getElementById('npkN').textContent=fmt(Nm/P2O5m);document.getElementById('npkK').textContent=fmt(K2Om/P2O5m);}
+  else{document.getElementById('npkN').textContent='–';document.getElementById('npkK').textContent='–';}
+
+  // cation / anion balance (meq/l) of schema
+  const cat=(f.schema.NH4||0)+(f.schema.K||0)+(f.schema.Na||0)+2*(f.schema.Mg||0)+2*(f.schema.Ca||0);
+  const ani=(f.schema.NO3||0)+(f.schema.P||0)+2*(f.schema.SO4||0)+(f.schema.HCO3||0)+(f.schema.Cl||0);
+  document.getElementById('kat').textContent=fmt(cat);
+  document.getElementById('ani').textContent=fmt(ani);
+  document.getElementById('bal').textContent=(cat+ani>0)?fmt(100*(cat-ani)/((cat+ani)/2),0)+'%':'–';
+
+  /* ===== belangrijke verhoudingen (uit voedingsschema) ===== */
+  const sK=f.schema.K||0, sCa=f.schema.Ca||0, sMg=f.schema.Mg||0;
+  const sNH4=f.schema.NH4||0, sS=f.schema.SO4||0;   // S in mol = SO4 (1 S per sulfaat)
+  const sN=Nmol;                                     // N (mol) = NO3 + NH4 + NH2
+  const rat=(a,b,d=2)=> b>1e-9 ? fmt(a/b,d) : '–';
+  // K : Ca : Mg op molbasis, genormaliseerd op kleinste positieve waarde
+  (function(){
+    const v=[sK,sCa,sMg], pos=v.filter(x=>x>1e-9);
+    if(pos.length===0){document.getElementById('rKCaMg').textContent='–';return;}
+    const m=Math.min.apply(null,pos);
+    document.getElementById('rKCaMg').textContent=v.map(x=>fmt(x/m,1)).join(' : ');
+  })();
+  document.getElementById('rKCa').textContent = rat(sK,sCa);
+  document.getElementById('rKN').textContent  = rat(sK,sN);
+  document.getElementById('rNK').textContent  = rat(sN,sK);
+  document.getElementById('rNH4').textContent = sN>1e-9 ? fmt(100*sNH4/sN,0)+'%' : '–';
+  // N/S op GEWICHTSbasis: mg N : mg S
+  document.getElementById('rNS').textContent  = (sS>1e-9) ? (fmt((sN*MW.N)/(sS*MW.S),1)+' : 1') : '–';
+  document.getElementById('rKMg').textContent = rat(sK,sMg);
+  document.getElementById('rCaMg').textContent= rat(sCa,sMg);
+
+  // ion table
+  const sym={NO3:'NO₃⁻',NH4:'NH₄⁺',NH2:'NH₂⁺',P:'H₂PO₄⁻',K:'K⁺',Mg:'Mg²⁺',Ca:'Ca²⁺',SO4:'SO₄²⁻',HCO3:'HCO₃⁻',Cl:'Cl⁻',
+    Fe:'Fe',Mn:'Mn',Zn:'Zn',B:'B',Cu:'Cu',Mo:'Mo'};
+  const micUnit=ion=>MICRO.includes(ion);
+  const cell=(v,ion)=> micUnit(ion)? fmt((v||0)*1000,2) : fmt(v||0,1);
+
+  let html='<thead><tr><th class="lab">Eenvoudige EC</th>';
+  if(showMicro){html+=`<th class="grouphdr" colspan="${MACRO.length}">mmol/l</th><th class="grouphdr" colspan="${MICRO.length}">µmol/l</th>`;}
+  else{html+=`<th class="grouphdr" colspan="${MACRO.length}">mmol/l</th>`;}
+  html+='</tr><tr><th class="lab"></th>'+cols.map(ion=>`<th class="ionh">${sym[ion]}</th>`).join('')+'</tr></thead><tbody>';
+
+  // Water row (editable)
+  html+='<tr class="r-water"><td class="lab">Water</td>'+cols.map(ion=>
+     `<td><input id="w_${ion}" value="${getW(ion)}" onchange="setW('${ion}',this.value)"></td>`).join('')+'</tr>';
+  // A, B
+  html+='<tr><td class="lab">A-bak</td>'+cols.map(ion=>`<td>${cell(f.A[ion],ion)}</td>`).join('')+'</tr>';
+  html+='<tr><td class="lab">B-bak</td>'+cols.map(ion=>`<td>${cell(f.B[ion],ion)}</td>`).join('')+'</tr>';
+
+  // Schema row — editable target in mode 2
+  if(mode===2){
+    html+='<tr class="r-schema"><td class="lab">Voedingsschema ⌖</td>'+cols.map(ion=>{
+      const scl=micUnit(ion)?1000:1;
+      return `<td><input class="tgt-in" id="t_${ion}" value="${fmt((target[ion]||0)*scl, micUnit(ion)?2:1)}" onchange="setTarget('${ion}',this.value)"></td>`;
+    }).join('')+'</tr>';
+  }else{
+    html+='<tr class="r-schema"><td class="lab">Voedingsschema</td>'+cols.map(ion=>`<td>${cell(f.schema[ion],ion)}</td>`).join('')+'</tr>';
+  }
+  // Bij streef EC
+  html+='<tr class="r-streef"><td class="lab">Bij streef EC</td>'+cols.map(ion=>`<td>${cell(streef[ion],ion)}</td>`).join('')+'</tr>';
+  // molar mass + ppm (macro only)
+  html+='<tr class="r-mm"><td class="lab">molaire massa</td>'+cols.map(ion=>`<td>${micUnit(ion)?'':fmt(IONMW[ion],1)}</td>`).join('')+'</tr>';
+  html+='<tr class="r-ppm"><td class="lab">PPM</td>'+cols.map(ion=>`<td>${micUnit(ion)?'':fmt((streef[ion]||0)*IONMW[ion],1)}</td>`).join('')+'</tr>';
+  html+='</tbody>';
+  document.getElementById('ionTable').innerHTML=html;
+
+  // hints + flags about approx/unknown fertilizers in use
+  flagFert();
+}
+let waterVals={};
+function getW(ion){return waterVals[ion]!==undefined?waterVals[ion]:'';}
+/* explicit water setter — fires on blur/enter (onchange) so typing never loses focus */
+function setW(ion,v){const t=v.trim();if(t==='')delete waterVals[ion];else waterVals[ion]=t;recompute();}
+
+function flagFert(){
+  const used=[...tanks.A,...tanks.B].map(r=>byName(r.name)).filter(Boolean);
+  const unk=used.filter(f=>f.unknown).map(f=>f.name);
+  const apx=used.filter(f=>f.approx&&!f.unknown).map(f=>f.name);
+  document.getElementById('aHint').textContent='';
+  document.getElementById('bHint').textContent='';
+}
+
+/* ============ mode handling ============ */
+const NOTE1='Vul per meststof het aantal kilo\'s of liters in. De mol/l in de bakken, de EC en de NPK-verhouding worden automatisch berekend.';
+const NOTE2='Vul in de tabel onderaan de gewenste mol/l in (rij "Voedingsschema"). Voeg in beide bakken de meststoffen toe die je wilt gebruiken en klik op "Bereken benodigde hoeveelheden" — de app rekent de kilo\'s/liters per bak uit.';
+function setMode(m){
+  mode=m;
+  document.getElementById('m1').classList.toggle('on',m===1);
+  document.getElementById('m2').classList.toggle('on',m===2);
+  document.getElementById('modenote').textContent=m===1?NOTE1:NOTE2;
+  document.getElementById('solveBox').style.display=m===2?'block':'none';
+  document.getElementById('tableMode').textContent=m===2?'— gewenste mol/l invullen, hoeveelheden worden berekend':'';
+  if(m===2 && Object.keys(target).length===0){ // seed target from current forward calc
+    const f=feedContribution(); ALLIONS.forEach(ion=>target[ion]=f.schema[ion]||0);
+  }
+  renderRows('A');renderRows('B');recompute();
+}
+function setTarget(ion,v){const scl=MICRO.includes(ion)?0.001:1;target[ion]=(parseFloat(v.replace(',','.'))||0)*scl;recompute();}
+
+/* ============ inverse solver: non-negative least squares (projected gradient) ============ */
+/* curated, mengbare set voor automatische selectie — A-bak (Ca + Fe, geen sulfaat/fosfaat)
+   en B-bak (fosfaat, sulfaat, K, Mg, sporen; geen calcium) strikt gescheiden */
+const AUTO_CANDIDATES=[
+  {t:'A',name:'Kalksalpeter vast'},          // NO3 + NH4 + Ca
+  {t:'A',name:'ammoniumnitraat vloeibaar'},  // extra N (NO3+NH4) zonder Ca-conflict
+  {t:'A',name:'Fe-chelaat DTPA 6%'},         // ijzer hoort in de A-bak
+  {t:'B',name:'MKP 0-52-34'},                // fosfaat + K
+  {t:'B',name:'Multi-K GG 13-0-46'},         // kalisalpeter: K + NO3
+  {t:'B',name:'kaliumsulfaat'},              // K + SO4
+  {t:'B',name:'Bitterzout 16%MgO'},          // Mg + SO4
+  {t:'B',name:'Mangaansulfaat 32,5%'},       // Mn
+  {t:'B',name:'Zinksulfaat 24% (vst)'},      // Zn
+  {t:'B',name:'Borax (vst)'},                // B
+  {t:'B',name:'Kopersulfaat 25% (vst)'},     // Cu
+  {t:'B',name:'Natriummolybdaat 40%'},       // Mo
+];
+/* automatische bak-indeling op basis van chemie (mengveiligheid):
+   calcium → A-bak; sulfaat/fosfaat → B-bak; ijzer → A-bak; overige sporen → B-bak;
+   neutrale N/K-bronnen (kalisalpeter, ammoniumnitraat, ureum, salpeterzuur) → A-bak */
+function autoTank(f){
+  const io=f.ions||{};
+  if(io.Ca) return 'A';
+  if(io.SO4||io.P) return 'B';
+  if(io.Fe) return 'A';
+  if(io.Mn||io.Zn||io.B||io.Cu||io.Mo) return 'B';
+  return 'A';
+}
+function toggleAutoPool(){
+  const on=document.getElementById('autoSelect').checked;
+  document.getElementById('autoPool').style.display=on?'block':'none';
+  onPoolChange();
+}
+/* ===== eigen meststoffenlijst voor automatische selectie ===== */
+let customPool=new Set();
+function poolValue(){const pr=document.querySelector('input[name="pool"]:checked');return pr?pr.value:'set';}
+function onPoolChange(){
+  const list=document.getElementById('poolList'); if(!list)return;
+  list.style.display=(poolValue()==='custom')?'block':'none';
+}
+function renderPoolChecks(){
+  const host=document.getElementById('poolChecks'); if(!host)return;
+  host.innerHTML=DB.filter(d=>!d.unknown && Object.keys(d.ions).length).map(d=>{
+    const mark=d.custom?' •':(d.approx?' ~':'');
+    return `<label><input type="checkbox" ${customPool.has(d.name)?'checked':''} onchange="poolToggle('${d.name.replace(/\\/g,'\\\\').replace(/'/g,"\\'")}',this.checked)"> ${esc(d.name)}${mark}</label>`;
+  }).join('');
+  updatePoolCount();
+}
+function poolToggle(name,on){ if(on)customPool.add(name); else customPool.delete(name); persistCustom(); updatePoolCount(); }
+function updatePoolCount(){const el=document.getElementById('poolCount'); if(el)el.textContent=customPool.size+' geselecteerd';}
+function poolPreset(){ customPool=new Set(AUTO_CANDIDATES.map(c=>c.name)); persistCustom(); renderPoolChecks(); }
+function poolClear(){ customPool=new Set(); persistCustom(); renderPoolChecks(); }
+function persistCustom(){STORE.set(PKEY,JSON.stringify([...customPool]));}
+function loadCustom(){try{const a=JSON.parse(STORE.get(PKEY));if(Array.isArray(a))customPool=new Set(a);}catch(e){}}
+
+function solveInverse(){
+  const V=parseFloat(document.getElementById('bakGrootte').value)||1000;
+  const D=parseFloat(document.getElementById('verdunning').value)||100;
+  const auto=document.getElementById('autoSelect') && document.getElementById('autoSelect').checked;
+  let pool='set';
+  const pr=document.querySelector&&document.querySelector('input[name="pool"]:checked'); if(pr)pool=pr.value;
+  // variables: curated set, your own list, or the user's added rows
+  const vars=[]; // {t,i,f,unit}
+  if(auto && pool==='custom'){
+    DB.forEach(f=>{ if(!f.unknown && Object.keys(f.ions).length && customPool.has(f.name)) vars.push({t:autoTank(f),i:null,f,unit:f.unit}); });
+    if(vars.length===0){flag('Selecteer eerst één of meer meststoffen voor je eigen lijst.');return;}
+  }else if(auto){
+    AUTO_CANDIDATES.forEach(c=>{const f=byName(c.name); if(f&&!f.unknown)vars.push({t:c.t,i:null,f,unit:f.unit});});
+  }else{
+    ['A','B'].forEach(t=>tanks[t].forEach((r,i)=>{
+      const f=byName(r.name); if(f&&!f.unknown)vars.push({t,i,f,unit:r.unit});
+    }));
+    if(vars.length===0){flag('Voeg eerst in de bakken de meststoffen toe die je wilt gebruiken — of zet "Meststoffen automatisch kiezen" aan.');return;}
+  }
+
+  // target after subtracting water
+  const ions=ALLIONS.filter(ion=>{ // only ions that are targeted OR producible
+    return (Math.abs(target[ion]||0)>1e-9) || vars.some(v=>v.f.ions[ion]);
+  });
+  const b=ions.map(ion=>Math.max(0,(target[ion]||0)-(parseFloat((waterVals[ion]||0))||0)));
+  // A matrix: feed mmol/l per BASE unit (kg or L) of fertilizer
+  const A=ions.map(ion=>vars.map(v=>(v.f.ions[ion]||0)/V/D));
+  // relative weights so micros matter as much as macros;
+  // ions we don't target (b≈0, e.g. Na/Cl counter-ions) only get a MILD penalty,
+  // otherwise the solver would avoid useful Na/Cl-bearing sources (borax, molybdaat)
+  const w=b.map(bi=> bi>1e-6 ? 1/Math.max(bi,0.02) : 0.05);
+  const m=ions.length,n=vars.length;
+  // weighted
+  const Aw=A.map((row,i)=>row.map(x=>x*w[i]));
+  const bw=b.map((bi,i)=>bi*w[i]);
+  // column scaling
+  const cs=Array(n).fill(0);
+  for(let j=0;j<n;j++){let s=0;for(let i=0;i<m;i++)s+=Aw[i][j]*Aw[i][j];cs[j]=Math.sqrt(s)||1;}
+  const As=Aw.map(row=>row.map((x,j)=>x/cs[j]));
+  // projected gradient descent
+  let x=Array(n).fill(0.1);
+  // lipschitz ~ ||As||^2
+  let L=0;for(let j=0;j<n;j++){let c=0;for(let k=0;k<n;k++){let d=0;for(let i=0;i<m;i++)d+=As[i][j]*As[i][k];c+=Math.abs(d);}L=Math.max(L,c);}
+  const lr=1/(L||1);
+  for(let it=0;it<20000;it++){
+    // grad = As^T (As x - bw)
+    const r=As.map((row,i)=>{let s=-bw[i];for(let j=0;j<n;j++)s+=row[j]*x[j];return s;});
+    const g=Array(n).fill(0);
+    for(let j=0;j<n;j++){let s=0;for(let i=0;i<m;i++)s+=As[i][j]*r[i];g[j]=s;}
+    for(let j=0;j<n;j++){x[j]=Math.max(0,x[j]-lr*g[j]);}
+  }
+  // unscale
+  const base=x.map((xj,j)=>xj/cs[j]); // base units (kg or L)
+  // write back
+  if(auto){
+    // build fresh tank contents from the candidates that received a meaningful amount
+    const newT={A:[],B:[]}, newS={A:[],B:[]};
+    vars.forEach((v,k)=>{
+      const amt=base[k]/(UNITS[v.unit]||1);          // amount in display unit
+      if(amt>1e-3){
+        newT[v.t].push({name:v.f.name,amount:0,unit:v.unit});
+        newS[v.t].push(Math.round(amt*1000)/1000);
+      }
+    });
+    tanks=newT; solved=newS;
+  }else{
+    solved={A:tanks.A.map(()=>0),B:tanks.B.map(()=>0)};
+    vars.forEach((v,k)=>{const mul=UNITS[v.unit]||1;solved[v.t][v.i]=base[k]/mul;});
+  }
+  // residual report
+  const pred=ions.map((ion,i)=>{let s=0;for(let j=0;j<n;j++)s+=A[i][j]*base[j];return s;});
+  let worst='',worstE=0;
+  ions.forEach((ion,i)=>{const tg=b[i]; if(tg>0.05){const e=Math.abs(pred[i]-tg)/tg; if(e>worstE){worstE=e;worst=ion;}}});
+  renderRows('A');renderRows('B');recompute();
+  if(worstE>0.08){flag('Let op: niet alle gewenste waarden zijn exact haalbaar met de '+(auto?'beschikbare':'gekozen')+' meststoffen. Grootste afwijking: '+(sym2(worst))+' ≈ '+Math.round(worstE*100)+'%. '+(auto?'Pas de doelwaarden aan of voeg handmatig een passende meststof toe.':'Voeg eventueel een passende meststof toe of pas de doelwaarden aan.'));}
+  else{flag('✓ Hoeveelheden berekend — '+(auto?'de app heeft zelf de meststoffen gekozen en ':'de gekozen meststoffen ')+'benaderen het gewenste schema goed.'+((auto&&pool==='custom')?' (Uit je eigen lijst van '+vars.length+' meststoffen.)':''),true);}
+}
+function sym2(ion){return {NO3:'NO₃',NH4:'NH₄',P:'fosfaat',K:'K',Mg:'Mg',Ca:'Ca',SO4:'SO₄',Fe:'Fe',Mn:'Mn',Zn:'Zn',B:'B',Cu:'Cu',Mo:'Mo'}[ion]||ion;}
+function flag(msg,ok){const el=document.getElementById('solveFlag');el.textContent=msg;el.classList.add('show');el.style.background=ok?'#e7f1e0':'';el.style.color=ok?'#2d6a47':'';el.style.borderColor=ok?'#bcd6a8':'';}
+
+/* ============ presets ============ */
+function resetExample(){
+  document.getElementById('bakNaam').value='Vetplantenbak nieuw';
+  document.getElementById('bakGrootte').value=1000;
+  document.getElementById('streefEC').value=1.5;
+  document.getElementById('verdunning').value=100;
+  document.getElementById('ecFactor').value=0.0571;
+  document.getElementById('datum').value='2025-12-11';
+  waterVals={};
+  tanks={A:[
+    {name:'Kalksalpeter vast',amount:75,unit:'kg'},
+    {name:'Haifa Soluble DUO 3-0-9+34CaO',amount:25,unit:'kg'},
+    {name:'Fe-chelaat DTPA 6%',amount:1.5,unit:'ltr'},
+    {name:'ammoniumnitraat vloeibaar',amount:10,unit:'ltr'},
+  ],B:[
+    {name:'MKP 0-52-34',amount:18.75,unit:'kg'},
+    {name:'Multi-K Reci 13-0-46',amount:5,unit:'kg'},
+    {name:'kaliumsulfaat',amount:12.5,unit:'kg'},
+    {name:'Bitterzout 16%MgO',amount:7.5,unit:'kg'},
+    {name:'Hortispoor Mangaan',amount:400,unit:'ml'},
+    {name:'Borax (vst)',amount:230,unit:'gr'},
+    {name:'Hortispoor Zink',amount:190,unit:'ml'},
+    {name:'Hortispoor molybdeen',amount:300,unit:'ml'},
+    {name:'Kopersulfaat 25% (vst)',amount:200,unit:'gr'},
+  ]};
+  solved={A:tanks.A.map(()=>0),B:tanks.B.map(()=>0)};
+  setMode(1);renderRows('A');renderRows('B');recompute();
+}
+function clearAll(){tanks={A:[],B:[]};solved={A:[],B:[]};target={};waterVals={};renderRows('A');renderRows('B');recompute();}
+
+/* settings inputs trigger recompute */
+['bakGrootte','streefEC','verdunning','ecFactor','showMicro'].forEach(id=>{
+  document.addEventListener('input',e=>{if(e.target.id===id)recompute();});
+  document.addEventListener('change',e=>{if(e.target.id===id)recompute();});
+});
+
+/* ============ uitleg-tooltips bij de verhoudingen ============ */
+const TIP={
+ KCaMg:['K : Ca : Mg (molbasis)','De onderlinge balans van de hoofdkationen. K, Ca en Mg concurreren bij de wortelopname (<b>antagonisme</b>). Te veel K t.o.v. Ca/Mg geeft kans op Mg-gebrek en — bij vruchtgewassen — neusrot. Te veel Ca/Mg remt juist de K-opname en daarmee de vruchtkwaliteit. Streefwaarden zijn gewas- en teeltfase-afhankelijk.'],
+ KCa:['K / Ca (mol)','Stuurt vruchtkwaliteit ↔ stevigheid. <b>Hoog K/Ca:</b> meer kaliumopname (smaak, suiker, vruchtvulling) maar groter risico op neusrot en Mg-gebrek. <b>Laag K/Ca:</b> meer calcium (stevigere celwanden, minder neusrot) maar kans op kaliumtekort.'],
+ KN:['K / N (mol)','Verhouding kalium : stikstof; stuurt vegetatief ↔ generatief. <b>Laag K/N</b> (relatief veel N): vegetatieve, bladrijke groei. <b>Hoog K/N</b> (relatief veel K): generatieve sturing, betere vruchtzetting en -kwaliteit. Wordt vaak verhoogd naarmate de vruchtdracht toeneemt.'],
+ NK:['N / K (mol)','Het omgekeerde van K/N. <b>Hoog N/K</b> (veel N t.o.v. K): krachtige, vegetatieve groei ("bullish"), kan vruchtzetting en kwaliteit remmen. <b>Laag N/K:</b> generatiever, sterker op vruchtkwaliteit gericht.'],
+ NH4:['NH₄-aandeel (% van N, mol)','Aandeel ammonium in de totale stikstof. NH₄ <b>verzuurt</b> het wortelmilieu (handig voor pH-sturing) en stimuleert vegetatieve groei. Te veel NH₄ (vuistregel boven ±10–15%) kan wortelschade, Ca-/Mg-gebrek en pH-dips geven, zeker bij weinig licht. Meestal 5–10% van de N.'],
+ NS:['N / S (gewichtsbasis)','Stikstof : zwavel in mg N : mg S. Beide zijn nodig voor eiwitvorming; in plantweefsel is ±12–18:1 gangbaar. In de voedingsoplossing ligt de waarde vaak lager doordat sulfaat in overmaat aanwezig is. <b>Te hoog</b> (te weinig S): risico op zwavelgebrek en chlorose op jonge bladeren. <b>Te laag:</b> ruime/overmatige sulfaatgift (extra EC).'],
+ KMg:['K / Mg (mol)','Kalium en magnesium concurreren sterk bij de opname. <b>Hoog K/Mg</b> verhoogt het risico op Mg-gebrek (chlorose tussen de nerven van oudere bladeren). <b>Laag K/Mg</b> kan de kaliumopname en vruchtkwaliteit drukken.'],
+ CaMg:['Ca / Mg (mol)','Balans tussen calcium en magnesium. Veel Ca t.o.v. Mg remt de Mg-opname (Mg-gebrek); veel Mg t.o.v. Ca remt de Ca-opname (kans op neusrot, zwakkere celwanden). Vaak wordt ±2:1 à 3:1 aangehouden.'],
+ NPK:['NPK-verhouding','De NPK-verhouding van het schema (N, P₂O₅, K₂O op gewichtsbasis, genormaliseerd op P₂O₅ = 1). Laat in één oogopslag zien of het schema relatief stikstof-, fosfaat- of kaliumrijk is. Vegetatief: meer N; generatieve/vruchtfase: meer K en minder N.'],
+ KATAN:['Kation–anionbalans (meq/l)','De som van de positieve ladingen (NH₄, K, Ca, Mg, Na) hoort vrijwel gelijk te zijn aan de som van de negatieve (NO₃, H₂PO₄, SO₄, HCO₃, Cl). Een groot verschil wijst meestal op een invoer- of rekenfout in het schema.'],
+};
+(function(){
+ const tip=document.getElementById('tip'); let active=null;
+ function place(el){const r=el.getBoundingClientRect();const tw=tip.offsetWidth,th=tip.offsetHeight;
+   let x=r.left+r.width/2-tw/2, y=r.top-th-8;
+   if(y<6){y=r.bottom+8;}                       // flip below if no room above
+   x=Math.max(8,Math.min(x,window.innerWidth-tw-8));
+   tip.style.left=x+'px'; tip.style.top=y+'px';}
+ function show(el){const k=el.getAttribute('data-tip');const t=TIP[k];if(!t)return;
+   tip.innerHTML='<span class="tt">'+t[0]+'</span>'+t[1]; tip.classList.add('show'); place(el); active=el;}
+ function hide(){tip.classList.remove('show'); active=null;}
+ document.addEventListener('mouseover',e=>{const el=e.target.closest&&e.target.closest('.info'); if(el)show(el);});
+ document.addEventListener('mouseout',e=>{const el=e.target.closest&&e.target.closest('.info'); if(el)hide();});
+ document.addEventListener('click',e=>{const el=e.target.closest&&e.target.closest('.info');
+   if(el){e.stopPropagation(); if(active===el)hide(); else show(el);} else if(active)hide();});  // tap-support
+ window.addEventListener('scroll',()=>{if(active)place(active);},true);
+})();
+
+/* ============ opslag (localStorage met geheugen-fallback) ============ */
+const STORE=(function(){
+  let mem={}, ok=true;
+  try{localStorage.setItem('__mtest__','1');localStorage.removeItem('__mtest__');}catch(e){ok=false;}
+  return {
+    get(k){ if(ok){try{const v=localStorage.getItem(k); return v;}catch(e){}} return (k in mem)?mem[k]:null; },
+    set(k,v){ if(ok){try{localStorage.setItem(k,v);return;}catch(e){}} mem[k]=v; },
+    ok
+  };
+})();
+const SKEY='mestbak.schemas.v1', CKEY='mestbak.current.v1', PKEY='mestbak.custompool.v1';
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');}
+function uid(){return 's'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);}
+
+/* ---- volledige app-toestand serialiseren ---- */
+function gv(id){const e=document.getElementById(id);return e?e.value:'';}
+function sv(id,v){const e=document.getElementById(id);if(e)e.value=v;}
+function getState(){
+  return {bakNaam:gv('bakNaam'),bakGrootte:gv('bakGrootte'),streefEC:gv('streefEC'),datum:gv('datum'),
+    verdunning:gv('verdunning'),ecFactor:gv('ecFactor'),showMicro:gv('showMicro'),mode,
+    tanks:JSON.parse(JSON.stringify(tanks)),target:Object.assign({},target),
+    waterVals:Object.assign({},waterVals),solved:JSON.parse(JSON.stringify(solved))};
+}
+function applyState(s){
+  if(!s)return;
+  sv('bakNaam',s.bakNaam||'');sv('bakGrootte',s.bakGrootte||1000);sv('streefEC',s.streefEC||1.5);
+  sv('datum',s.datum||'');sv('verdunning',s.verdunning||100);sv('ecFactor',s.ecFactor||0.0571);
+  sv('showMicro',s.showMicro||'1');
+  tanks=s.tanks?JSON.parse(JSON.stringify(s.tanks)):{A:[],B:[]};
+  target=s.target?Object.assign({},s.target):{};
+  waterVals=s.waterVals?Object.assign({},s.waterVals):{};
+  solved=s.solved?JSON.parse(JSON.stringify(s.solved)):{A:[],B:[]};
+  ['A','B'].forEach(t=>{ if(!Array.isArray(solved[t])||solved[t].length!==tanks[t].length) solved[t]=tanks[t].map((_,i)=>(solved[t]&&solved[t][i])||0); });
+  setMode(s.mode||1);
+}
+
+/* ---- schemabeheer ---- */
+let schemas=[], currentId=null;
+function loadSchemas(){try{return JSON.parse(STORE.get(SKEY))||[];}catch(e){return [];}}
+function persistSchemas(){STORE.set(SKEY,JSON.stringify(schemas));}
+function persistCurrent(){STORE.set(CKEY,currentId||'');}
+function refreshSchemaSel(){
+  const sel=document.getElementById('schemaSel'); if(!sel)return;
+  sel.innerHTML='<option value="">— kies een schema —</option>'+
+    schemas.map(s=>`<option value="${s.id}" ${s.id===currentId?'selected':''}>${esc(s.name)}</option>`).join('');
+  updateSchemaInfo();
+}
+function updateSchemaInfo(){
+  const el=document.getElementById('schemaInfo'); if(!el)return;
+  const s=schemas.find(x=>x.id===currentId);
+  let t = s ? ('Geladen: '+s.name+' · laatst opgeslagen '+new Date(s.ts).toLocaleString('nl-NL'))
+            : (schemas.length ? (schemas.length+(schemas.length>1?" schema's":' schema')+' opgeslagen — kies er één om te laden.')
+                              : "Nog geen schema's opgeslagen. Stel een berekening in en klik op \u201C+ Opslaan als nieuw\u201D.");
+  if(!STORE.ok) t+=' ⚠ Permanente opslag is in deze weergave niet beschikbaar; download het bestand en open het lokaal om schema\u2019s te bewaren.';
+  el.textContent=t;
+}
+let infoTimer=null;
+function flashInfo(msg){const el=document.getElementById('schemaInfo'); if(!el)return; el.textContent=msg;
+  clearTimeout(infoTimer); infoTimer=setTimeout(updateSchemaInfo,3000);}
+function saveNew(){
+  const def=(gv('bakNaam')||'Schema')+' — '+new Date().toLocaleString('nl-NL',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'});
+  let name; try{name=prompt('Naam voor dit schema:',def);}catch(e){name=def;}
+  if(name===null)return;
+  const s={id:uid(),name:(name||'').trim()||def,ts:Date.now(),state:getState()};
+  schemas.push(s);currentId=s.id;persistSchemas();persistCurrent();refreshSchemaSel();
+  flashInfo('✓ "'+s.name+'" opgeslagen.');
+}
+function updateCurrent(){
+  if(!currentId){saveNew();return;}
+  const s=schemas.find(x=>x.id===currentId); if(!s){saveNew();return;}
+  s.state=getState();s.ts=Date.now();persistSchemas();refreshSchemaSel();
+  flashInfo('✓ "'+s.name+'" bijgewerkt.');
+}
+function loadSelected(){
+  const sel=document.getElementById('schemaSel'); const id=sel?sel.value:'';
+  if(!id){currentId=null;persistCurrent();updateSchemaInfo();return;}
+  const s=schemas.find(x=>x.id===id); if(!s)return;
+  applyState(s.state);currentId=s.id;persistCurrent();updateSchemaInfo();
+}
+function renameCurrent(){
+  if(!currentId){flashInfo('Laad eerst een schema om te hernoemen.');return;}
+  const s=schemas.find(x=>x.id===currentId); if(!s)return;
+  let name; try{name=prompt('Nieuwe naam:',s.name);}catch(e){return;}
+  if(name===null)return; s.name=(name||'').trim()||s.name; persistSchemas();refreshSchemaSel();
+}
+function deleteCurrent(){
+  if(!currentId){flashInfo('Laad eerst een schema om te verwijderen.');return;}
+  const s=schemas.find(x=>x.id===currentId); if(!s)return;
+  let ok=true; try{ok=confirm('Schema "'+s.name+'" definitief verwijderen?');}catch(e){ok=true;}
+  if(!ok)return;
+  schemas=schemas.filter(x=>x.id!==currentId);currentId=null;persistSchemas();persistCurrent();refreshSchemaSel();
+  flashInfo('Schema verwijderd.');
+}
+function exportSchemas(){
+  try{
+    const blob=new Blob([JSON.stringify({app:'mestbak-calculator',v:1,exported:new Date().toISOString(),schemas},null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob);const a=document.createElement('a');
+    a.href=url;a.download='mestbak-schemas.json';document.body.appendChild(a);a.click();
+    setTimeout(()=>{URL.revokeObjectURL(url);a.remove();},100);
+  }catch(e){flashInfo('Exporteren niet gelukt in deze weergave.');}
+}
+function importSchemas(input){
+  const file=input.files&&input.files[0]; if(!file){return;}
+  const r=new FileReader();
+  r.onload=()=>{ try{
+      const data=JSON.parse(r.result); const arr=Array.isArray(data)?data:(data.schemas||[]);
+      if(!Array.isArray(arr)||!arr.length)throw 0;
+      let n=0; arr.forEach(s=>{ if(s&&s.state){schemas.push({id:uid(),name:(s.name||'Geïmporteerd'),ts:s.ts||Date.now(),state:s.state});n++;} });
+      persistSchemas();refreshSchemaSel();flashInfo('✓ '+n+(n===1?' schema':" schema's")+' geïmporteerd.');
+    }catch(e){flashInfo('Kon dit bestand niet importeren.');}
+    input.value=''; };
+  r.readAsText(file);
+}
+
+/* init */
+document.getElementById('modenote').textContent=NOTE1;
+resetExample();
+schemas=loadSchemas(); loadCustom();
+currentId=STORE.get(CKEY)||null;
+if(currentId){ const s=schemas.find(x=>x.id===currentId); if(s)applyState(s.state); else currentId=null; }
+renderPoolChecks(); refreshSchemaSel(); toggleAutoPool();
+
+</script>
+<script>
+
+/* =================================================================
+   KOPPELING + PAGINA'S "GIETBEURT & VOEDING" EN "EIGEN MESTSTOFFEN"
+   Gebruikt de chemie (DB, byName, UNITS, IONMW, MACRO, MICRO),
+   opslag (STORE) en schema's (schemas, getState) van de Mestbak-code,
+   en FERT voor eigen meststoffen.
+   ================================================================= */
+
+/* ---- tabs ---- */
+function showPage(p){
+  [['pageGiet','tabGiet','giet'],['pageBak','tabBak','bak'],['pageFert','tabFert','fert'],['pageReg','tabReg','reg']].forEach(([pg,tb,key])=>{
+    document.getElementById(pg).classList.toggle('on',p===key);
+    document.getElementById(tb).classList.toggle('on',p===key);
+  });
+  if(p==='giet'&&window.GV){GV.refreshBakken();GV.recompute();}
+  if(p==='fert'&&window.FUI){FUI.renderList();}
+  if(p==='reg'&&window.REG){REG.refreshBakSel();REG.preview();REG.render();}
+}
+
+/* ---- schemas-wijzigingen doorgeven aan de gietbeurtpagina ---- */
+(function(){
+  const orig=refreshSchemaSel;
+  refreshSchemaSel=function(){orig(); if(window.GV){GV.refreshBakken();GV.recompute();} if(window.REG)REG.refreshBakSel();};
+})();
+
+const GV=(function(){
+  const MACROg=MACRO, MICROg=MICRO;
+  const SYM={NO3:'NO₃⁻',NH4:'NH₄⁺',NH2:'NH₂ (ureum)',P:'H₂PO₄⁻',K:'K⁺',Mg:'Mg²⁺',Ca:'Ca²⁺',SO4:'SO₄²⁻',HCO3:'HCO₃⁻',Cl:'Cl⁻',
+    Fe:'Fe',Mn:'Mn',Zn:'Zn',B:'B',Cu:'Cu',Mo:'Mo'};
+  const GKEY='gietvoeding.gietboom.v1', LKEY='gietvoeding.last.v1';
+  const fmtN=(x,d)=>(x===undefined||x===null||isNaN(x))?'–':x.toFixed(d).replace('.',',');
+
+  function refreshBakken(){
+    const sel=document.getElementById('bakSel'); if(!sel)return;
+    const cur=sel.value||STORE.get(LKEY)||'__live';
+    let html='<option value="__live">Huidige samenstelling (pagina Mestbakken)</option>';
+    html+=schemas.map(s=>`<option value="${s.id}" ${s.id===cur?'selected':''}>${esc(s.name)}</option>`).join('');
+    sel.innerHTML=html;
+    if(cur==='__live')sel.value='__live';
+    else if(!schemas.some(s=>s.id===cur))sel.value='__live';
+  }
+  function gvv(id){const e=document.getElementById(id);return e?e.value:'';}
+  function currentBak(){
+    const sel=document.getElementById('bakSel');
+    if(sel.value==='__live')return {name:(gvv('bakNaam')||'Huidige samenstelling'),state:getState(),live:true};
+    const s=schemas.find(x=>x.id===sel.value);
+    return s?{name:s.name,state:s.state,live:false}:{name:'Huidige samenstelling',state:getState(),live:true};
+  }
+
+  function schemaIons(state){
+    const V=parseFloat(state.bakGrootte)||1000;
+    const D=parseFloat(state.verdunning)||100;
+    const res={}; const unknown=[];
+    ['A','B'].forEach(t=>{
+      const rows=(state.tanks&&state.tanks[t])||[];
+      rows.forEach((r,i)=>{
+        const f=byName(r.name); if(!f){unknown.push(r.name);return;}
+        if(f.unknown)unknown.push(f.name);
+        const raw=(state.mode===2&&state.solved&&state.solved[t])?(parseFloat(state.solved[t][i])||0):(parseFloat(r.amount)||0);
+        const base=raw*(UNITS[r.unit]||1);
+        for(const ion in f.ions){res[ion]=(res[ion]||0)+base*f.ions[ion]/V/D;}
+      });
+    });
+    const wv=state.waterVals||{};
+    for(const ion in wv){const v=parseFloat(String(wv[ion]).replace(',','.'));if(v)res[ion]=(res[ion]||0)+v;}
+    return {ions:res,unknown,ecFactor:parseFloat(state.ecFactor)||0.0571};
+  }
+  function ecMacro(obj,k){let s=0;MACROg.forEach(ion=>{if(ion!=='HCO3')s+=Math.max(0,obj[ion]||0);});return s*k;}
+
+  const nv=id=>parseFloat(document.getElementById(id).value)||0;
+  function gietboom(){
+    const len=nv('gLen'),vak=nv('gVak'),br=nv('gBr'),t=nv('gT'),sp=nv('gSp'),l=nv('gL'),md=nv('gMd');
+    const opp=len*vak*br;
+    const deb=(md>0?l/md*60:0)*sp;
+    const waterRit=deb*t/60;
+    return {opp,deb,waterRit,basis:opp>0?waterRit/opp:0,t};
+  }
+
+  function syncSpd(v){
+    v=Math.max(10,Math.min(100,parseFloat(v)||10));
+    document.getElementById('spdRange').value=v;
+    document.getElementById('spdIn').value=v;
+    recompute();
+  }
+  (function(){
+    const host=document.getElementById('spdBtns');
+    [10,20,30,40,50,60,70,80,90,100].forEach(p=>{
+      const b=document.createElement('button');b.textContent=p+'%';b.onclick=()=>syncSpd(p);host.appendChild(b);
+    });
+  })();
+
+  function recompute(){
+    const g=gietboom();
+    const ritten=Math.max(1,parseFloat(document.getElementById('ritIn').value)||1);
+    const spd=Math.max(10,Math.min(100,parseFloat(document.getElementById('spdIn').value)||100));
+    const ecT=Math.max(0,parseFloat(document.getElementById('ecIn').value)||0);
+    document.querySelectorAll('#spdBtns button').forEach(b=>b.classList.toggle('on',parseFloat(b.textContent)===spd));
+
+    const wg=g.basis*ritten*100/spd, totL=wg*g.opp, durS=g.t*ritten*100/spd;
+    document.getElementById('kWg').textContent=fmtN(wg,2);
+    document.getElementById('kWgMm').textContent='= '+fmtN(wg,2)+' mm water · '+ritten+' rit'+(ritten>1?'ten':'')+' @ '+spd+'%';
+    document.getElementById('kTot').textContent=fmtN(totL,0);
+    document.getElementById('kOpp').textContent='oppervlakte '+fmtN(g.opp,1)+' m² · debiet '+fmtN(g.deb,1)+' L/min';
+    document.getElementById('kTijd').textContent=Math.floor(durS/60)+' min '+String(Math.round(durS%60)).padStart(2,'0');
+    document.getElementById('kTijdS').textContent='= '+fmtN(durS,0)+' sec bij '+spd+'% snelheid';
+    document.getElementById('gOut').textContent='→ oppervlakte '+fmtN(g.opp,1)+' m² · totaal debiet '+fmtN(g.deb,2)+' L/min · water per rit '+fmtN(g.waterRit,1)+' L · basiswatergift '+fmtN(g.basis,3)+' L/m² per rit op 100%';
+
+    const bak=currentBak();
+    if(!bak.live)STORE.set(LKEY,document.getElementById('bakSel').value);
+    const sc=schemaIons(bak.state);
+    const ecS=ecMacro(sc.ions,sc.ecFactor);
+    const scale=ecS>1e-6?ecT/ecS:0;
+
+    document.getElementById('bakMeta').innerHTML='<b>'+esc(bak.name)+'</b>'+(bak.live?' <span style="color:var(--gold)">● live</span>':'')+
+      ' — bak '+fmtN(parseFloat(bak.state.bakGrootte)||1000,0)+' L · verdunning '+fmtN(parseFloat(bak.state.verdunning)||100,0)+'× · EC voedingsschema '+fmtN(ecS,2)+' mS/cm';
+    const flags=[];
+    if(ecS<=1e-6)flags.push('Deze bak heeft geen berekenbare EC (geen bekende meststoffen) — de voedingsgift kan niet worden berekend.');
+    if(sc.unknown.length)flags.push('Meststoffen die niet (meer) in de database staan tellen niet mee: '+sc.unknown.filter((v,i,a)=>a.indexOf(v)===i).join(', ')+'.');
+    if(wg>20)flags.push('Zeer hoge watergift (>20 L/m²) — controleer ritten en snelheid.');
+    const bf=document.getElementById('bakFlag');
+    if(flags.length){bf.innerHTML=flags.map(f=>'⚠ '+esc(f)).join('<br>');bf.classList.add('show');}
+    else bf.classList.remove('show');
+
+    document.getElementById('tblSub').textContent='— bij EC '+fmtN(ecT,2)+' mS/cm en '+fmtN(wg,2)+' L/m²';
+    const cols=[...MACROg.filter(i=>Math.abs(sc.ions[i]||0)>1e-9||['NO3','NH4','P','K','Mg','Ca','SO4'].includes(i)),
+                ...MICROg.filter(i=>Math.abs(sc.ions[i]||0)>1e-12)];
+    const nM=cols.filter(c=>MACROg.includes(c)).length, nU=cols.length-nM;
+    const conc={},perM2={},mgs={},molTot={};let sumMol=0;
+    cols.forEach(ion=>{
+      conc[ion]=(sc.ions[ion]||0)*scale;
+      perM2[ion]=conc[ion]*wg;
+      mgs[ion]=perM2[ion]*(IONMW[ion]||0);
+      molTot[ion]=perM2[ion]*g.opp/1000;
+      if(MACROg.includes(ion)&&ion!=='HCO3')sumMol+=Math.max(0,molTot[ion]);
+    });
+    document.getElementById('kMol').textContent=fmtN(sumMol,1);
+
+    const micro=ion=>MICROg.includes(ion);
+    const cell=(v,ion,d1,d2)=>micro(ion)?fmtN(v*1000,d2):fmtN(v,d1);
+    let html='<thead><tr><th class="lab"></th>';
+    if(nU>0)html+='<th class="grouphdr" colspan="'+nM+'">macro</th><th class="grouphdr" colspan="'+nU+'">micro</th>';
+    else html+='<th class="grouphdr" colspan="'+nM+'">macro</th>';
+    html+='</tr><tr><th class="lab"></th>'+cols.map(i=>'<th class="ionh">'+SYM[i]+'</th>').join('')+'</tr></thead><tbody>';
+    html+='<tr class="r-conc"><td class="lab">Concentratie in gift<span class="ru">mmol/l | µmol/l</span></td>'+cols.map(i=>'<td>'+cell(conc[i],i,2,2)+'</td>').join('')+'</tr>';
+    html+='<tr class="r-gift"><td class="lab">Voedingsgift<span class="ru">mmol/m² | µmol/m²</span></td>'+cols.map(i=>'<td>'+cell(perM2[i],i,2,1)+'</td>').join('')+'</tr>';
+    html+='<tr class="r-mgv"><td class="lab">Voedingsgift<span class="ru">mg/m²</span></td>'+cols.map(i=>'<td>'+fmtN(mgs[i],1)+'</td>').join('')+'</tr>';
+    html+='<tr class="r-mgv"><td class="lab">Totaal hele oppervlakte<span class="ru">mol | mmol</span></td>'+cols.map(i=>'<td>'+cell(molTot[i],i,2,1)+'</td>').join('')+'</tr>';
+    html+='</tbody>';
+    document.getElementById('gvIonTable').innerHTML=html;
+    persistG();
+  }
+
+  function persistG(){
+    const ids=['gLen','gVak','gBr','gT','gSp','gL','gMd','ecIn','ritIn','spdIn'];
+    const o={};ids.forEach(id=>o[id]=document.getElementById(id).value);
+    STORE.set(GKEY,JSON.stringify(o));
+  }
+  function loadG(){
+    try{const o=JSON.parse(STORE.get(GKEY));if(o)for(const id in o){const e=document.getElementById(id);if(e)e.value=o[id];}
+      document.getElementById('spdRange').value=document.getElementById('spdIn').value;
+    }catch(e){}
+  }
+
+  /* ---- herbruikbaar voor de Registratie-pagina ---- */
+  function bakInfo(selValue){
+    if(selValue==='__live'||!selValue)return {id:'__live',name:(gvv('bakNaam')||'Huidige samenstelling'),state:getState(),live:true};
+    const s=schemas.find(x=>x.id===selValue);
+    return s?{id:s.id,name:s.name,state:s.state,live:false}:{id:'__live',name:'Huidige samenstelling',state:getState(),live:true};
+  }
+  function giftCalc(state,ecT,ritten,spd){
+    const g=gietboom();
+    ritten=Math.max(1,parseFloat(ritten)||1);
+    spd=Math.max(10,Math.min(100,parseFloat(spd)||100));
+    ecT=Math.max(0,parseFloat(ecT)||0);
+    const sc=schemaIons(state);
+    const ecS=ecMacro(sc.ions,sc.ecFactor);
+    const wg=g.basis*ritten*100/spd;
+    return {wg,totL:wg*g.opp,opp:g.opp,deb:g.deb,durS:g.t*ritten*100/spd,ecS,
+            unknown:sc.unknown,ritten,spd,ec:ecT};
+  }
+  function bakOptions(){ return schemas.map(s=>({id:s.id,name:s.name})); }
+
+  loadG();
+  return {recompute,syncSpd,refreshBakken,bakInfo,giftCalc,bakOptions};
+})();
+window.GV=GV;   // expliciet op window: nodig voor de koppel-hooks
+
+/* =================================================================
+   FUI — pagina "Eigen meststoffen"
+   ================================================================= */
+const FUI=(function(){
+  const F=['no3','nh4','ure','p2o5','k2o','cao','mgo','zw','cl','na','fe','mn','zn','b','cu','mo'];
+  const LB={NO3:'NO₃',NH4:'NH₄',NH2:'ureum-N',P:'P',K:'K',Ca:'Ca',Mg:'Mg',SO4:'SO₄',Cl:'Cl',Na:'Na',Fe:'Fe',Mn:'Mn',Zn:'Zn',B:'B',Cu:'Cu',Mo:'Mo'};
+  let editId=null;
+  const el=id=>document.getElementById(id);
+  const fmt0=x=>x>=100?Math.round(x).toLocaleString('nl-NL'):x.toFixed(x>=10?0:1).replace('.',',');
+
+  function formDef(){
+    const p={}; F.forEach(k=>p[k]=el('f_'+k).value);
+    return {id:editId,name:el('f_naam').value.trim(),phase:el('f_vorm').value,
+            dens:el('f_dens').value,zweenh:el('f_zweenh').value,p};
+  }
+  function compStr(ions,unit){
+    const parts=Object.keys(ions).map(k=>LB[k]+' '+fmt0(ions[k]));
+    return parts.length?parts.join(' · ')+' mmol/'+(unit==='kg'?'kg':'l'):'';
+  }
+  function vormChanged(){ el('f_densWrap').style.display=el('f_vorm').value==='vlb'?'':'none'; preview(); }
+  function preview(){
+    const d=formDef(); if(!d.name)d.name='(naamloos)';
+    const cf=FERT.toFert(d);
+    const s=cf&&Object.keys(cf.ions).length?compStr(cf.ions,cf.unit):'';
+    el('f_preview').innerHTML=s?('<b>Omgerekende samenstelling:</b> '+esc(s)):'Vul percentages in — de omgerekende samenstelling verschijnt hier.';
+  }
+  function flash(msg,ok){const f=el('f_flag');f.textContent=msg;f.classList.add('show');
+    f.style.background=ok?'#e7f1e0':'';f.style.color=ok?'#2d6a47':'';f.style.borderColor=ok?'#bcd6a8':'';
+    clearTimeout(flash._t); if(ok)flash._t=setTimeout(()=>f.classList.remove('show'),3500);}
+
+  function save(){
+    const d=formDef();
+    if(!d.name){flash('Geef de meststof eerst een naam.');return;}
+    const clash=byName(d.name);
+    if(clash){
+      const own=FERT.defs().find(x=>x.name===d.name);
+      if(!(own&&own.id===editId)){flash('Er bestaat al een meststof met deze naam. Kies een andere naam.');return;}
+    }
+    const cf=FERT.toFert(d);
+    if(!cf||!Object.keys(cf.ions).length){flash('Vul minstens één percentage groter dan 0 in.');return;}
+    if(d.phase==='vlb'&&!(FERT.pf(d.dens)>0)){flash('Vul een dichtheid groter dan 0 in voor vloeibare meststoffen.');return;}
+    const oldDef=editId?FERT.get(editId):null;
+    const oldName=oldDef?oldDef.name:null;
+    editId=FERT.save(d);
+    if(oldName&&oldName!==d.name){ // hernoemd: bijwerken in actuele bakken
+      ['A','B'].forEach(t=>tanks[t].forEach(r=>{if(r.name===oldName)r.name=d.name;}));
+    }
+    rebuildDB();
+    renderRows('A');renderRows('B');renderPoolChecks();recompute();
+    GV.refreshBakken();GV.recompute();
+    renderList();
+    el('fFormTitle').textContent='Bewerken: '+d.name;
+    flash('✓ "'+d.name+'" opgeslagen — direct beschikbaar in de bakken.',true);
+  }
+  function edit(id){
+    const d=FERT.get(id); if(!d)return;
+    editId=id;
+    el('f_naam').value=d.name; el('f_vorm').value=d.phase||'vast';
+    el('f_dens').value=d.dens||'1,0'; el('f_zweenh').value=d.zweenh||'SO3';
+    F.forEach(k=>el('f_'+k).value=(d.p&&d.p[k])||'');
+    el('fFormTitle').textContent='Bewerken: '+d.name;
+    vormChanged();
+  }
+  function del(id){
+    const d=FERT.get(id); if(!d)return;
+    let ok=true; try{ok=confirm('Meststof "'+d.name+'" verwijderen?\nRegels in de huidige bakken met deze meststof worden ook verwijderd.');}catch(e){}
+    if(!ok)return;
+    ['A','B'].forEach(t=>{tanks[t]=tanks[t].filter(r=>r.name!==d.name);});
+    FERT.remove(id);
+    if(editId===id)reset();
+    rebuildDB();
+    renderRows('A');renderRows('B');renderPoolChecks();recompute();
+    GV.refreshBakken();GV.recompute();
+    renderList();
+  }
+  function reset(){
+    editId=null; el('f_naam').value=''; el('f_vorm').value='vast'; el('f_dens').value='1,0'; el('f_zweenh').value='SO3';
+    F.forEach(k=>el('f_'+k).value='');
+    el('fFormTitle').textContent='Nieuwe meststof';
+    el('f_flag').classList.remove('show');
+    vormChanged();
+  }
+  function renderList(){
+    const defs=FERT.defs();
+    const host=el('fList');
+    if(!defs.length){host.innerHTML='<div class="fempty">Nog geen eigen meststoffen. Vul links het etiket in en klik op Opslaan.</div>';return;}
+    let html='<table class="flist"><tr><th>Naam</th><th>Vorm</th><th>Samenstelling</th><th></th></tr>';
+    defs.forEach(d=>{
+      const cf=FERT.toFert(d);
+      html+='<tr><td><b>'+esc(d.name)+'</b></td><td>'+(d.phase==='vlb'?'vloeibaar':'vast')+'</td>'+
+        '<td class="comp">'+esc(compStr(cf.ions,cf.unit))+'</td>'+
+        '<td style="white-space:nowrap;text-align:right">'+
+        '<button class="minibtn" onclick="FUI.edit(\''+d.id+'\')">Bewerken</button>'+
+        '<button class="minibtn danger" onclick="FUI.del(\''+d.id+'\')">Verwijderen</button></td></tr>';
+    });
+    host.innerHTML=html+'</table>';
+  }
+  return {save,edit,del,reset,preview,vormChanged,renderList};
+})();
+window.FUI=FUI;
+
+/* live meesturen: wijzigingen op de Mestbakken-pagina verversen ook de gietbeurtpagina */
+document.addEventListener('input', e=>{ if(document.getElementById('pageBak').contains(e.target)&&window.GV)GV.recompute(); });
+document.addEventListener('change',e=>{ if(document.getElementById('pageBak').contains(e.target)&&window.GV)GV.recompute(); });
+
+FUI.renderList();
+GV.refreshBakken();
+const _last=STORE.get('gietvoeding.last.v1');
+if(_last&&schemas.some(s=>s.id===_last))document.getElementById('bakSel').value=_last;
+GV.recompute();
+
+</script>
+<script>
+
+/* =================================================================
+   REG — Registratie / logboek per kap
+   Structuur: 8 afdelingen × 11 kappen  (101-111, 201-211, ... 811)
+   Opslag: localStorage-sleutel gietvoeding.reg.v1 (via STORE)
+   ================================================================= */
+const REG=(function(){
+  const KEY='gietvoeding.reg.v1';
+  const AFD=[1,2,3,4,5,6,7,8], KAP=[1,2,3,4,5,6,7,8,9,10,11];
+  let list=null;
+  const fmtN=(x,d)=>(x===undefined||x===null||isNaN(x))?'–':x.toFixed(d).replace('.',',');
+  const el=id=>document.getElementById(id);
+
+  function load(){ if(list)return list;
+    try{const a=JSON.parse(STORE.get(KEY));list=Array.isArray(a)?a:[];}catch(e){list=[];}
+    return list; }
+  function persist(){ STORE.set(KEY,JSON.stringify(list)); }
+  function kapCode(afd,k){ return afd*100+k; }
+
+  /* ---- formulier vullen ---- */
+  function initForm(){
+    // datum = vandaag
+    const d=new Date(); const iso=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+    if(!el('r_datum').value)el('r_datum').value=iso;
+    // afdeling/kap dropdowns
+    el('r_afd').innerHTML=AFD.map(a=>`<option value="${a}">Afdeling ${a}</option>`).join('');
+    el('r_kap').innerHTML=KAP.map(k=>`<option value="${k}">Kap ${k}</option>`).join('');
+    refreshBakSel();
+    preview();
+  }
+  function refreshBakSel(){
+    const sel=el('r_bak'); const cur=sel.value||'__live';
+    let html='<option value="__live">Huidige samenstelling (pagina Mestbakken)</option>';
+    html+=GV.bakOptions().map(o=>`<option value="${o.id}">${esc(o.name)}</option>`).join('');
+    sel.innerHTML=html;
+    if(GV.bakOptions().some(o=>o.id===cur)||cur==='__live')sel.value=cur;
+  }
+  /* overnemen van de Gietbeurt-pagina */
+  function fromGiet(){
+    el('r_bak').value=el('bakSel').value;
+    el('r_ec').value=el('ecIn').value;
+    el('r_rit').value=el('ritIn').value;
+    el('r_spd').value=el('spdIn').value;
+    preview();
+  }
+  function curCalc(){
+    const bak=GV.bakInfo(el('r_bak').value);
+    const c=GV.giftCalc(bak.state,el('r_ec').value,el('r_rit').value,el('r_spd').value);
+    return {bak,c};
+  }
+  function preview(){
+    const {bak,c}=curCalc();
+    el('r_prev').innerHTML='<b>Berekend:</b> watergift '+fmtN(c.wg,2)+' L/m² · totaal '+fmtN(c.totL,0)+
+      ' L · oppervlakte '+fmtN(c.opp,1)+' m² · EC-schema '+fmtN(c.ecS,2)+' mS/cm'+
+      (bak.live?' <span style="color:var(--gold)">(live)</span>':'');
+    const fl=el('r_flag'); const w=[];
+    if(c.ecS<=1e-6)w.push('Gekozen bak heeft geen berekenbare EC.');
+    if(c.unknown&&c.unknown.length)w.push('Meststoffen buiten de database tellen niet mee: '+c.unknown.filter((v,i,a)=>a.indexOf(v)===i).join(', ')+'.');
+    if(c.wg>20)w.push('Zeer hoge watergift (>20 L/m²).');
+    if(w.length){fl.innerHTML=w.map(x=>'⚠ '+esc(x)).join('<br>');fl.classList.add('show');}else fl.classList.remove('show');
+  }
+  /* ---- registreren ---- */
+  function add(){
+    load();
+    const afd=parseInt(el('r_afd').value,10), k=parseInt(el('r_kap').value,10);
+    const {bak,c}=curCalc();
+    const entry={
+      id:'r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5),
+      ts:Date.now(),
+      datum:el('r_datum').value||'',
+      afd, kap:kapCode(afd,k),
+      bakId:bak.id, bakNaam:bak.name,
+      ec:+(+el('r_ec').value||0), ritten:c.ritten, snelheid:c.spd,
+      wg:+c.wg.toFixed(3), totL:+c.totL.toFixed(1), opp:+c.opp.toFixed(1), ecSchema:+c.ecS.toFixed(3)
+    };
+    list.unshift(entry); persist(); render();
+    flash('✓ Kap '+entry.kap+' geregistreerd op '+entry.datum+' — watergift '+fmtN(entry.wg,2)+' L/m².',true);
+  }
+  function del(id){
+    let ok=true; try{ok=confirm('Deze registratie verwijderen?');}catch(e){}
+    if(!ok)return;
+    load(); list=list.filter(e=>e.id!==id); persist(); render();
+  }
+  function clearAll(){
+    let ok=false; try{ok=confirm('ALLE registraties verwijderen? Dit kan niet ongedaan worden gemaakt.\nTip: exporteer eerst een back-up.');}catch(e){}
+    if(!ok)return; list=[]; persist(); render();
+  }
+  function flash(msg,ok){const f=el('r_saveflag');if(!f)return;f.textContent=msg;f.classList.add('show');
+    f.style.background=ok?'#e7f1e0':'';f.style.color=ok?'#2d6a47':'';f.style.borderColor=ok?'#bcd6a8':'';
+    clearTimeout(flash._t); if(ok)flash._t=setTimeout(()=>f.classList.remove('show'),4000);}
+
+  /* ---- filter + tabel ---- */
+  function filtered(){
+    load();
+    const fa=el('r_fafd').value, fk=el('r_fkap').value;
+    let r=list.slice();
+    if(fa!=='')r=r.filter(e=>e.afd===+fa);
+    if(fk!=='')r=r.filter(e=>e.kap===+fk);
+    return r;
+  }
+  function syncFilterKap(){
+    const fa=el('r_fafd').value;
+    let html='<option value="">Alle kappen</option>';
+    if(fa!==''){ KAP.forEach(k=>{const c=(+fa)*100+k;html+=`<option value="${c}">Kap ${c}</option>`;}); }
+    else { AFD.forEach(a=>KAP.forEach(k=>{const c=a*100+k;html+=`<option value="${c}">Kap ${c}</option>`;})); }
+    el('r_fkap').innerHTML=html;
+    render();
+  }
+  function render(){
+    const rows=filtered();
+    el('r_count').textContent=rows.length+(rows.length===1?' registratie':' registraties');
+    // totaal L/m2 (= mm) over selectie, gegroepeerd per kap
+    const perKap={}; rows.forEach(e=>{perKap[e.kap]=(perKap[e.kap]||0)+e.wg;});
+    const kaps=Object.keys(perKap);
+    let sumTxt='';
+    if(kaps.length){
+      const totMm=rows.reduce((s,e)=>s+e.wg,0);
+      sumTxt=kaps.length===1? ('Totaal kap '+kaps[0]+': '+fmtN(perKap[kaps[0]],1)+' L/m² (= mm) over '+rows.length+' beurten')
+        : ('Totaal geselecteerd: '+fmtN(totMm,1)+' L/m² over '+kaps.length+' kappen');
+    }
+    el('r_sum').textContent=sumTxt;
+
+    const host=el('r_table');
+    if(!rows.length){host.innerHTML='<div class="fempty">Nog geen registraties'+(el('r_fafd').value||el('r_fkap').value?' voor deze selectie':'')+'. Vul het formulier in en klik op Registreren.</div>';return;}
+    let h='<table class="logtbl"><thead><tr>'+
+      '<th>Datum</th><th>Kap</th><th>Afd.</th><th>Mestbak</th><th class="num">EC</th>'+
+      '<th class="num">Ritten</th><th class="num">Snelh.</th><th class="num">Watergift</th>'+
+      '<th class="num">Totaal L</th><th></th></tr></thead><tbody>';
+    rows.forEach(e=>{
+      h+='<tr><td>'+esc(e.datum)+'</td><td><b>'+e.kap+'</b></td><td>'+e.afd+'</td>'+
+        '<td>'+esc(e.bakNaam)+'</td><td class="num">'+fmtN(e.ec,2)+'</td>'+
+        '<td class="num">'+e.ritten+'</td><td class="num">'+e.snelheid+'%</td>'+
+        '<td class="num gift">'+fmtN(e.wg,2)+'</td><td class="num">'+fmtN(e.totL,0)+'</td>'+
+        '<td class="num"><button class="minibtn danger" onclick="REG.del(\''+e.id+'\')">×</button></td></tr>';
+    });
+    host.innerHTML=h+'</tbody></table>';
+  }
+
+  /* ---- export / import ---- */
+  function download(name,text,type){
+    try{
+      const blob=new Blob([text],{type:type||'text/plain'});
+      const url=URL.createObjectURL(blob);
+      const a=document.createElement('a'); a.href=url; a.download=name; document.body.appendChild(a); a.click();
+      setTimeout(()=>{document.body.removeChild(a);URL.revokeObjectURL(url);},100);
+    }catch(e){ flash('Downloaden niet mogelijk in deze omgeving.'); }
+  }
+  function exportJSON(){
+    load();
+    download('watergift-registraties.json', JSON.stringify({type:'gietvoeding.reg',exported:new Date().toISOString(),entries:list},null,2),'application/json');
+  }
+  function exportCSV(){
+    const rows=filtered();
+    const head=['datum','kap','afdeling','mestbak','EC','ritten','snelheid_pct','watergift_L_per_m2','totaal_liters','oppervlakte_m2','EC_schema'];
+    const esc2=s=>{s=String(s==null?'':s); return /[";\n]/.test(s)?'"'+s.replace(/"/g,'""')+'"':s;};
+    const dec=x=>String(x).replace('.',',');   // NL-decimalen voor Excel
+    const lines=[head.join(';')];
+    rows.forEach(e=>lines.push([e.datum,e.kap,e.afd,esc2(e.bakNaam),dec(e.ec),e.ritten,e.snelheid,dec(e.wg),dec(e.totL),dec(e.opp),dec(e.ecSchema)].join(';')));
+    download('watergift-registraties.csv','\uFEFF'+lines.join('\r\n'),'text/csv');
+  }
+  function importJSON(input){
+    const file=input.files&&input.files[0]; if(!file)return;
+    const r=new FileReader();
+    r.onload=()=>{ try{
+        const data=JSON.parse(r.result);
+        const arr=Array.isArray(data)?data:(data.entries||[]);
+        if(!Array.isArray(arr))throw 0;
+        load(); const have=new Set(list.map(e=>e.id)); let n=0;
+        arr.forEach(e=>{ if(e&&e.kap&&!have.has(e.id)){ if(!e.id)e.id='r'+Date.now().toString(36)+Math.random().toString(36).slice(2,5); list.push(e); have.add(e.id); n++; }});
+        list.sort((a,b)=>(b.ts||0)-(a.ts||0));
+        persist(); render();
+        flash('✓ '+n+(n===1?' registratie':' registraties')+' geïmporteerd (dubbele overgeslagen).',true);
+      }catch(e){ flash('Kon dit bestand niet importeren. Gebruik een back-up (watergift-registraties.json).'); }
+      input.value=''; };
+    r.readAsText(file);
+  }
+
+  return {initForm,refreshBakSel,fromGiet,preview,add,del,clearAll,render,syncFilterKap,exportJSON,exportCSV,importJSON};
+})();
+window.REG=REG;
+
+/* init bij laden */
+try{REG.initForm();REG.syncFilterKap();REG.render();}catch(e){console.error("REG init",e);}
+
+</script>
+<script>
+/* PWA: service worker registreren voor offline gebruik */
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('sw.js').catch(function (err) {
+      console.warn('SW registratie mislukt:', err);
+    });
+  });
+}
+</script>
+</body>
+</html>
