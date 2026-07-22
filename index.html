@@ -570,6 +570,28 @@ table.ions td.lab .ru{font-family:'Spline Sans';font-size:9.5px;font-weight:500;
       </div>
     </div>
 
+    <div class="card no-print" style="margin-bottom:18px">
+      <div class="card-h">☁ Centrale opslag (Google Sheets)</div>
+      <div class="card-b">
+        <div class="regform">
+          <div class="field" style="grid-column:1/3"><label>Web-app URL (Google Apps Script)</label>
+            <input id="c_url" class="in-blue" placeholder="https://script.google.com/macros/s/.../exec"></div>
+          <div class="field"><label>Sleutel (optioneel)</label>
+            <input id="c_key" class="in-blue" placeholder="leeg indien niet ingesteld"></div>
+          <div class="field"><label>Auto-upload bij registreren</label>
+            <select id="c_auto"><option value="1">Aan</option><option value="0">Uit</option></select></div>
+        </div>
+        <div class="actions" style="margin:12px 0 0">
+          <button class="btn" onclick="CLOUD.sync()">🔄 Synchroniseren</button>
+          <button class="btn ghost" onclick="CLOUD.push()">⭱ Alleen uploaden</button>
+          <button class="btn ghost" onclick="CLOUD.pull()">⭳ Alleen ophalen</button>
+          <button class="btn ghost" onclick="CLOUD.saveCfg()">Instellingen opslaan</button>
+        </div>
+        <div class="flag" id="c_flag"></div>
+        <div class="bakmeta" style="margin-top:10px">Registraties worden centraal in je Google-spreadsheet bewaard, zodat je ze vanaf elk toestel ziet. Vul de web-app URL uit de handleiding in en klik <b>Synchroniseren</b>. Zonder internet blijft alles lokaal; je synchroniseert dan later. Verwijderen werkt lokaal — bij de volgende keer ophalen komt een centraal bewaarde registratie weer terug.</div>
+      </div>
+    </div>
+
     <div class="card">
       <div class="card-h">Logboek <span style="font-size:11px;font-weight:400;opacity:.85" id="r_count"></span></div>
       <div class="card-b">
@@ -1675,6 +1697,30 @@ const REG=(function(){
     };
     list.unshift(entry); persist(); render();
     flash('✓ Kap '+entry.kap+' geregistreerd op '+entry.datum+' — watergift '+fmtN(entry.wg,2)+' L/m².',true);
+    try{ if(window.CLOUD)CLOUD.autoAfterAdd(entry); }catch(e){}
+  }
+  /* ---- centrale opslag: lijst uitlezen + samenvoegen ---- */
+  function getAll(){ load(); return list.slice(); }
+  function mergeEntries(arr){
+    load();
+    const num=v=>{const x=parseFloat(v);return isNaN(x)?0:x;};
+    const have=new Set(list.map(e=>e.id));
+    let n=0;
+    (arr||[]).forEach(e=>{
+      if(!e||!e.id||have.has(e.id))return;
+      have.add(e.id); n++;
+      list.push({
+        id:String(e.id), ts:num(e.ts)||Date.now(),
+        datum:String(e.datum||''),
+        afd:num(e.afd), kap:num(e.kap),
+        bakId:e.bakId, bakNaam:String(e.bakNaam||''),
+        ec:num(e.ec), ritten:num(e.ritten), snelheid:num(e.snelheid),
+        wg:num(e.wg), totL:num(e.totL), opp:num(e.opp), ecSchema:num(e.ecSchema)
+      });
+    });
+    list.sort((a,b)=>(b.ts||0)-(a.ts||0));
+    persist(); render();
+    return n;
   }
   function del(id){
     let ok=true; try{ok=confirm('Deze registratie verwijderen?');}catch(e){}
@@ -1775,12 +1821,71 @@ const REG=(function(){
     r.readAsText(file);
   }
 
-  return {initForm,refreshBakSel,fromGiet,preview,add,del,clearAll,render,syncFilterKap,exportJSON,exportCSV,importJSON};
+  return {initForm,refreshBakSel,fromGiet,preview,add,del,clearAll,render,syncFilterKap,exportJSON,exportCSV,importJSON,getAll,mergeEntries};
 })();
 window.REG=REG;
 
 /* init bij laden */
 try{REG.initForm();REG.syncFilterKap();REG.render();}catch(e){console.error("REG init",e);}
+
+/* =================================================================
+   CLOUD — centrale opslag via Google Sheets (Apps Script web-app)
+   ================================================================= */
+const CLOUD=(function(){
+  const UKEY='gietvoeding.cloud.url', KKEY='gietvoeding.cloud.key', AKEY='gietvoeding.cloud.auto';
+  const el=id=>document.getElementById(id);
+  function loadCfg(){
+    if(el('c_url'))el('c_url').value=STORE.get(UKEY)||'';
+    if(el('c_key'))el('c_key').value=STORE.get(KKEY)||'';
+    if(el('c_auto'))el('c_auto').value=(STORE.get(AKEY)==='0')?'0':'1';
+  }
+  function saveCfg(quiet){
+    if(el('c_url'))STORE.set(UKEY,(el('c_url').value||'').trim());
+    if(el('c_key'))STORE.set(KKEY,(el('c_key').value||'').trim());
+    if(el('c_auto'))STORE.set(AKEY,el('c_auto').value);
+    if(!quiet)flag('✓ Instellingen opgeslagen.',true);
+  }
+  function cfg(){return {url:(el('c_url').value||'').trim(), key:(el('c_key').value||'').trim(), auto:el('c_auto').value==='1'};}
+  function flag(msg,ok){const f=el('c_flag');if(!f)return;f.innerHTML=esc(msg);f.classList.add('show');
+    f.style.background=ok?'#e7f1e0':'';f.style.color=ok?'#2d6a47':'';f.style.borderColor=ok?'#bcd6a8':'';}
+  async function push(silent){
+    const c=cfg(); if(!c.url){flag('Vul eerst de web-app URL in.');return false;}
+    saveCfg(true);
+    try{
+      if(!silent)flag('Uploaden…',true);
+      const res=await fetch(c.url,{method:'POST',body:JSON.stringify({action:'add',key:c.key,entries:REG.getAll()})});
+      const data=await res.json();
+      if(!data.ok){flag('Serverfout bij uploaden: '+(data.error||'onbekend'));return false;}
+      if(!silent)flag('✓ Geüpload — '+data.added+' nieuw · '+data.total+' totaal centraal.',true);
+      return true;
+    }catch(e){flag('Uploaden mislukt — geen internet of URL onjuist.');return false;}
+  }
+  async function pull(silent){
+    const c=cfg(); if(!c.url){flag('Vul eerst de web-app URL in.');return false;}
+    saveCfg(true);
+    try{
+      if(!silent)flag('Ophalen…',true);
+      const sep=c.url.indexOf('?')>=0?'&':'?';
+      const res=await fetch(c.url+sep+'action=list&key='+encodeURIComponent(c.key));
+      const data=await res.json();
+      if(!data.ok){flag('Serverfout bij ophalen: '+(data.error||'onbekend'));return false;}
+      const n=REG.mergeEntries(data.entries||[]);
+      if(!silent)flag('✓ Opgehaald — '+n+' nieuwe hier toegevoegd · '+((data.entries||[]).length)+' centraal.',true);
+      return true;
+    }catch(e){flag('Ophalen mislukt — geen internet of URL onjuist.');return false;}
+  }
+  async function sync(){
+    const c=cfg(); if(!c.url){flag('Vul eerst de web-app URL in.');return;}
+    flag('Synchroniseren…',true);
+    const up=await push(true);
+    const down=await pull(true);
+    if(up&&down)flag('✓ Gesynchroniseerd met de centrale spreadsheet.',true);
+  }
+  function autoAfterAdd(){ const c=cfg(); if(c.auto&&c.url){ push(true); } }
+  return {loadCfg,saveCfg,push,pull,sync,autoAfterAdd};
+})();
+window.CLOUD=CLOUD;
+try{CLOUD.loadCfg();}catch(e){}
 
 </script>
 <script>

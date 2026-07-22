@@ -1,5 +1,5 @@
 /* Service worker — offline caching voor de Gietbeurt & Mestbak PWA */
-const CACHE = 'gietbeurt-v1';
+const CACHE = 'gietbeurt-v2';
 
 /* Kernbestanden die de app-schil vormen (offline beschikbaar na 1e bezoek) */
 const CORE = [
